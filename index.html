@@ -967,17 +967,19 @@ function importForm(){
  const h=`<p class="hint" style="margin-top:0">ارفع شيت الإكسل (زي "الدقهلية ٢"). هتختار كل عمود يروح فين، والتكرار بيتعرف لوحده (نفس الاسم في نفس المنطقة بيتحدّث بدل ما يتكرر).</p>
  <div class="f"><input type="file" id="imf" accept=".xlsx,.xls,.csv"></div><div id="imb"></div>`;
  openSheet('استيراد من إكسل',h,{mount:()=>{$('#imf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!window.XLSX){toast('مكتبة الإكسل لسه بتحمّل، جرّب كمان ثانية');return}
-  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});IMP={wb,map:{}};imSheetUI()}catch(err){toast('مقدرتش أقرا الملف')}}}})}
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});IMP={wb,map:{}};imSheetUI()}catch(err){toast('مقدرتش أقرا الملف')}}}})}
 function sheetRows(name){const ws=IMP.wb.Sheets[name];const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});let hi=0,best=-1;for(let i=0;i<Math.min(12,rows.length);i++){const c=rows[i].filter(x=>String(x).trim()&&isNaN(+x)).length;if(c>best){best=c;hi=i}}return{rows,hi,head:(rows[hi]||[]).map(x=>String(x).trim())}}
 function imSheetUI(){
  const names=IMP.wb.SheetNames;
- let h=`<div class="g2"><div class="f"><label for="im_s">الشيت</label><select id="im_s">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div><div class="f"><label for="im_k">بستورد</label><select id="im_k"><option value="auto">تلقائي (اللي اسمه صيدلية = صيدلية)</option><option value="d">كله دكاترة</option><option value="p">كله صيدليات</option></select></div></div>
+ let h=`<div class="g2"><div class="f"><label for="im_s">الشيت</label><select id="im_s">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div><div class="f"><label for="im_k">بستورد</label><select id="im_k"><option value="auto">تلقائي (اللي اسمه صيدلية = صيدلية)</option><option value="d">كله دكاترة</option><option value="v">📒 سجل زيارات قديم</option><option value="p">كله صيدليات</option></select></div></div>
  ${names.length>1?'<label class="row f"><input type="checkbox" id="im_all"> استورد كل الشيتات (اسم الشيت = المنطقة لو مفيش عمود منطقة)</label>':''}
- <label class="row f"><input type="checkbox" id="im_sec" checked> الصف اللي فيه خانة واحدة بس = اسم منطقة للصفوف اللي تحته</label>
- <div class="f"><label for="im_da">منطقة افتراضية (لو مفيش)</label><input id="im_da" list="areasdl" placeholder="مثلا: السنبلاوين"></div>${areaList()}
+ <label class="row f imd"><input type="checkbox" id="im_sec" checked> الصف اللي فيه خانة واحدة بس = اسم منطقة للصفوف اللي تحته</label>
+ <div class="f imd"><label for="im_da">منطقة افتراضية (لو مفيش)</label><input id="im_da" list="areasdl" placeholder="مثلا: السنبلاوين"></div>${areaList()}
  <div id="im_map"></div><div id="im_prev" class="hint"></div><div class="prog" style="margin:10px 0" hidden id="im_pg"><i></i></div><button class="btn pri" data-act="impgo" style="width:100%">استيراد</button>`;
- $('#imb').innerHTML=h;$('#im_s').onchange=imMapUI;imMapUI()}
+ $('#imb').innerHTML=h;$('#im_s').onchange=imMapUI;$('#im_k').onchange=imMapUI;imMapUI()}
 function imMapUI(){
+ if(val('im_k')==='v')return vMapUI();
+ document.querySelectorAll('.imd').forEach(e=>e.hidden=false);
  const{head,rows,hi}=sheetRows(val('im_s'));
  const dayCols=head.map((x,i)=>[i,dayOfHeader(x)]).filter(([,d])=>d>=0);
  let h=`<h3 style="margin:10px 0">كل عمود يروح فين؟</h3><div class="map">`;
@@ -1000,8 +1002,68 @@ function rowsToRecords(name,useSheetArea){
   if(dayCols.length&&!st){const parts=dayCols.filter(([i])=>row[i]).map(([i,d])=>DSH[d]+' '+row[i]);if(parts.length)rec.schedTxt=parts.join(' · ')}
   rec.slots=slots;out.push(rec)}
  return out}
+/* old visit log import */
+const VFIELDS=[['date','التاريخ *'],['name','اسم الدكتور / الصيدلية *'],['type','النوع (دكتور / صيدلية)'],['area','المنطقة'],['time','الساعة'],['note','اللي حصل / الملاحظة'],['prod','الصنف'],['qty','الكمية'],['bonus','البونص / الخصم'],['stock','كان عنده كام']];
+const VG={date:['تاريخ','date'],qty:['كميه','الكميه','عدد','qty','علب'],bonus:['بونص','خصم','bonus','discount'],stock:['مخزون','رصيد','stock','عنده'],prod:['صنف','منتج','دواء','product','item'],time:['ساعه','الساعه','وقت','time'],type:['النوع','نوع','type'],area:['منطقه','area','البلد','مركز'],note:['ملاحظ','تعليق','note','حصل','تفاصيل','comment','الزياره'],name:['اسم','دكتور','الطبيب','صيدليه','العميل','name','الجهه']};
+function vGuess(h){const n=norm(h);if(!n)return '';for(const f of ['date','qty','bonus','stock','prod','time','type','area','note','name'])if(VG[f].some(k=>n.includes(norm(k))))return f;if(/^اليوم$/.test(n))return 'date';return ''}
+function vMapUI(){
+ document.querySelectorAll('.imd').forEach(e=>e.hidden=true);
+ const{head,rows,hi}=sheetRows(val('im_s'));
+ let h=`<p class="hint">كل صف = زيارة. ولو الزيارة فيها كذا صنف في كذا صف بنفس التاريخ والاسم، هتتجمع في زيارة واحدة. ولو استوردت نفس الملف مرتين، الزيارات مش هتتكرر.</p><h3 style="margin:10px 0">كل عمود يروح فين؟</h3><div class="map">`;
+ const used=new Set();for(const[f,l]of VFIELDS){let g=head.findIndex((x,i)=>!used.has(i)&&vGuess(x)===f);if(g>=0)used.add(g);h+=`<label for="mv_${f}">${esc(l)}</label><select id="mv_${f}"><option value="-1">—</option>${head.map((x,i)=>x?`<option value="${i}"${i===g?' selected':''}>${esc(x)}</option>`:'').join('')}</select>`}
+ h+=`</div><label class="row f" style="margin-top:10px"><input type="checkbox" id="mv_new" checked> الأسماء اللي مش موجودة عندي، ضيفها كدكاترة أو صيدليات جديدة</label><button class="btn" data-act="vprev" style="width:100%">👀 معاينة قبل الاستيراد</button>`;
+ const sample=rows.slice(hi+1,hi+4).map(r=>r.filter(Boolean).join(' | ')).filter(Boolean);
+ h+=`<p class="hint">أول صفوف: ${sample.map(esc).join('<br>')}</p>`;
+ $('#im_map').innerHTML=h;$('#im_prev').innerHTML=''}
+function parseDateCell(v){if(v==null||v==='')return '';if(v instanceof Date&&!isNaN(v))return ymd(new Date(v.getFullYear(),v.getMonth(),v.getDate()+(v.getHours()>=12?1:0)));
+ if(typeof v==='number'){if(v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}return ''}
+ const s=String(v).replace(/[٠-٩]/g,c=>AD.indexOf(c)).trim();let m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+ m=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;let d=+m[1],mo=+m[2];if(mo>12&&d<=12)[d,mo]=[mo,d];if(mo<1||mo>12||d<1||d>31)return '';return y+'-'+pad(mo)+'-'+pad(d)}return ''}
+function parseTimeCell(v){if(v instanceof Date&&!isNaN(v))return pad(v.getHours())+':'+pad(v.getMinutes());if(typeof v==='number'&&v<1){const m=Math.round(v*1440);return pad(Math.floor(m/60))+':'+pad(m%60)}const r=parseRange(String(v||''));return r.f||''}
+const nkey=n=>norm(n).replace(/^(د\s*\/\s*|د\.\s*|د\s+|دكتور[ه]?\s+|ا\.?\s*د\s*\/?\s*|صيدليه\s+|ص\s*\/\s*)/,'').replace(/[\/\.\-_]/g,' ').replace(/\s+/g,' ').trim();
+function matcher(){const D={},P={};const add=(M,id,o)=>{const k=nkey(o.name);if(k)(M[k]=M[k]||[]).push([id,o])};Object.entries(S.docs).forEach(([i,o])=>add(D,i,o));Object.entries(S.ph).forEach(([i,o])=>add(P,i,o));
+ const find=(M,name,area)=>{const k=nkey(name);if(!k)return null;let c=M[k];if(!c){const ks=Object.keys(M).filter(x=>k.length>=4&&x.length>=4&&(x.includes(k)||k.includes(x)));if(ks.length===1)c=M[ks[0]];else return null}if(c.length>1&&area){const a=c.filter(([,o])=>norm(o.area)===norm(area));if(a.length)c=a}return c[0][0]};
+ return{doc:(n,a)=>find(D,n,a),ph:(n,a)=>find(P,n,a),addDoc:(id,o)=>add(D,id,o),addPh:(id,o)=>add(P,id,o)}}
+function vCollect(){
+ const{rows,hi}=sheetRows(val('im_s')),ws=IMP.wb.Sheets[val('im_s')],raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+ const m={};for(const[f]of VFIELDS)m[f]=+$('#mv_'+f).value;
+ if(m.date<0||m.name<0){toast('اختار عمود التاريخ وعمود الاسم');return null}
+ const vis={},bad=[];
+ for(let r=hi+1;r<rows.length;r++){const row=rows[r].map(x=>String(x??'').trim()),rr=raw[r]||[];const g=f=>m[f]>=0?row[m[f]]||'':'';
+  const name=g('name');if(!name)continue;const date=parseDateCell(rr[m.date]!==''&&rr[m.date]!=null?rr[m.date]:row[m.date]);if(!date){bad.push(r+1);continue}
+  const type=g('type'),k=date+'|'+nkey(name)+'|'+norm(type);
+  const v=vis[k]=vis[k]||{date,name,type,area:g('area'),time:m.time>=0?parseTimeCell(rr[m.time]!==''?rr[m.time]:row[m.time]):'',notes:[],items:[]};
+  const note=g('note');if(note&&!v.notes.includes(note))v.notes.push(note);
+  const pr=g('prod');if(pr)v.items.push(clean({p:pr,q:g('qty')||undefined,b:g('bonus')||undefined,s:g('stock')||undefined}))}
+ const M=matcher(),list=Object.values(vis);
+ for(const v of list){const t=norm(v.type);let kind=/صيدل|pharm/.test(t)?'p':/دكت|طبيب|doc|عياد/.test(t)?'d':'';
+  let id=null;if(kind!=='p')id=M.doc(v.name,v.area);if(id)kind='d';if(!id&&kind!=='d'){id=M.ph(v.name,v.area);if(id)kind='p'}
+  if(!kind)kind=/^\s*صيدلي/.test(v.name)||v.items.length?'p':'d';v.kind=kind;v.tid=id}
+ return{list,bad}}
+function vPreview(){const c=vCollect();if(!c)return;const{list,bad}=c;IMP.v=c;
+ const matched=list.filter(v=>v.tid),un=list.filter(v=>!v.tid),unNames=[...new Map(un.map(v=>[nkey(v.name)+v.kind,v])).values()];
+ const dates=list.map(v=>v.date).sort();
+ $('#im_prev').innerHTML=`<div class="card" style="background:var(--card2)"><b>${ar(list.length)} زيارة</b> ${dates.length?'من '+esc(dShort(dates[0]))+' '+ar(dates[0].slice(0,4))+' لحد '+esc(dShort(dates[dates.length-1]))+' '+ar(dates[dates.length-1].slice(0,4)):''}<br>
+ ✓ ${ar(matched.length)} زيارة اتربطت بأسماء موجودة عندك (${ar(matched.filter(v=>v.kind==='d').length)} دكتور، ${ar(matched.filter(v=>v.kind==='p').length)} صيدلية)<br>
+ ${unNames.length?`➕ ${ar(unNames.length)} اسم مش موجود عندك (${ar(un.length)} زيارة) — ${chk('mv_new')?'هيتضافوا جداد':'هيتسابوا'}:<div class="small" style="margin-top:4px">${unNames.slice(0,40).map(v=>`<span class="tag ${v.kind==='p'?'am':'gr'}">${esc(v.name)}</span>`).join(' ')}${unNames.length>40?' …':''}</div>`:''}
+ ${bad.length?`<div class="small red" style="margin-top:6px">${ar(bad.length)} صف التاريخ فيهم مش مفهوم واتسابوا (صفوف: ${bad.slice(0,10).map(ar).join('، ')}${bad.length>10?'…':''})</div>`:''}
+ <p class="small muted">لو في اسم اتربط غلط أو اتحسب جديد وهو موجود، صحح الاسم في الشيت أو عند الدكتور، وارجع اعمل معاينة تاني.</p></div>`}
+function hid(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)}
+async function impVisits(){
+ if(!IMP.v)vPreview();if(!IMP.v)return;const{list}=IMP.v;IMP.v=null;
+ const M=matcher(),mk=chk('mv_new'),pg=$('#im_pg'),bar=pg.querySelector('i');pg.hidden=false;let n=0,nv=0,nn=0;const last={};
+ for(const v of list){n++;bar.style.width=(n/list.length*100)+'%';
+  if(!v.tid){const ex=v.kind==='p'?M.ph(v.name,v.area):M.doc(v.name,v.area);if(ex)v.tid=ex;else if(mk){const col=v.kind==='p'?'pharmacies':'doctors',id=newId(col),o=v.kind==='p'?{name:v.name,area:v.area||'',active:true,target:2,created:today()}:{name:v.name,area:v.area||'',active:true,target:DEF_TARGET,created:today(),slots:[],rule:{days:[],weeks:[]}};
+   if(await put(col,id,o)){(v.kind==='p'?S.ph:S.docs)[id]=o;v.kind==='p'?M.addPh(id,o):M.addDoc(id,o);v.tid=id;nn++}}else continue}
+  if(!v.tid)continue;
+  const id='imp-'+hid(v.tid+'|'+v.date+'|'+(v.time||'')),doc=clean({kind:v.kind,tid:v.tid,date:v.date,time:v.time||'',note:v.notes.join(' — '),items:v.items,created:new Date().toISOString(),imported:true});
+  if(await put('visits',id,doc)){S.vis[id]=doc;nv++;if(!last[v.tid]||v.date>last[v.tid])last[v.tid]=v.date}
+  $('#im_prev').textContent='بيستورد '+ar(n)+' من '+ar(list.length)+'…'}
+ for(const[tid,d]of Object.entries(last)){const isP=!!S.ph[tid],o=isP?S.ph[tid]:S.docs[tid];if(o&&d>(o.last||'')){const no=Object.assign({},o,{last:d});if(await put(isP?'pharmacies':'doctors',tid,no))(isP?S.ph:S.docs)[tid]=no}}
+ const np=[...new Set(list.flatMap(v=>v.items.map(i=>i.p)))].filter(p=>p&&!(S.set.products||[]).includes(p));if(np.length)await saveSettings({products:[...(S.set.products||[]),...np]});
+ $('#im_prev').textContent='خلص: '+ar(nv)+' زيارة اتسجلت'+(nn?'، و'+ar(nn)+' اسم جديد اتضاف':'')+'. الزيارات القديمة بتظهر في كارت كل دكتور وصيدلية.';toast('سجل الزيارات اتستورد ✓');schedule()}
 async function impGo(){
- if(!IMP)return;if(+$('#m_name').value<0){toast('اختار عمود الاسم');return}
+ if(!IMP)return;if(val('im_k')==='v')return impVisits();if(+$('#m_name').value<0){toast('اختار عمود الاسم');return}
  const all=chk('im_all'),names=all?IMP.wb.SheetNames:[val('im_s')];let recs=[];for(const n of names)recs=recs.concat(rowsToRecords(n,all));
  const kind=val('im_k');if(!recs.length){toast('مفيش صفوف');return}
  const pg=$('#im_pg');pg.hidden=false;const bar=pg.querySelector('i');let n=0,add=0,upd=0;
@@ -1123,6 +1185,7 @@ document.addEventListener('click',async e=>{
  case 'aup':{const list=areaOrder().map(n=>({name:n,region:regionOf(n)}));const i=+v;if(i>0){[list[i-1],list[i]]=[list[i],list[i-1]];await saveSettings({areas:list});render()}break}
  case 'saveprods':await saveSettings({products:val('prods').split('\n').map(x=>x.trim()).filter(Boolean)});toast('اتحفظ ✓');break;
  case 'import':importForm();break;
+ case 'vprev':vPreview();break;
  case 'impgo':t.disabled=true;await impGo();t.disabled=false;break;
  case 'export':exportX();break;
  case 'backup':backup();break;
