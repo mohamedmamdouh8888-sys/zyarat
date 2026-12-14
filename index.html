@@ -40,7 +40,7 @@ header.top{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5;
 #sync{font-size:13px;color:var(--mut)}
 main{max-width:980px;margin:0 auto;padding:14px 16px 90px}
 </style>
-<header class="top"><div class="topin"><h1 id="ttl">خطة الزيارات</h1><span id="sync">بيحمّل…</span></div></header>
+<header class="top"><div class="topin"><h1 id="ttl">خطة الزيارات</h1><span id="sync">بيحمّل…</span><button class="gear" data-act="tab" data-v="set" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button></div></header>
 <main id="main"><p class="muted">بيحمّل البيانات…</p></main>
 
 <style>
@@ -55,9 +55,9 @@ nav.bar .dot{position:absolute;top:8px;inset-inline-start:calc(50% + 6px);backgr
 <nav class="bar"><div id="nav">
 <button data-act="tab" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>الخطة</button>
 <button data-act="tab" data-v="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>الدليل</button>
+<button data-act="tab" data-v="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الداشبورد</button>
 <button data-act="tab" data-v="req"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>المتابعات<span class="dot" id="reqdot" hidden></span></button>
 <button data-act="tab" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>السجل</button>
-<button data-act="tab" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>الإعدادات</button>
 </div></nav>
 <button class="fab" data-act="fab" aria-label="إضافة">+</button>
 
@@ -129,6 +129,29 @@ h3{font-size:16px;margin:0}
 .ib.dan{color:var(--cl)}
 .bulk{position:sticky;top:118px;z-index:3;background:var(--tl);color:#fff;border-radius:14px;padding:8px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .bulk .btn{min-height:38px;padding:4px 12px;font-size:14px}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:14px;padding:3px 4px;border-radius:8px}
+.bar .bl{line-height:1.25}
+.bar .bt{height:14px;background:light-dark(#f6d3c9,#3a2c26);border-radius:7px;overflow:hidden}
+.bar .bt i{display:block;height:100%;background:var(--tl);border-radius:7px}
+.bar b{text-align:end}.bar .bs{grid-column:2/-1;font-size:12px;color:var(--mut);margin-top:-6px}
+.bar.tap{cursor:pointer}.bar.tap:hover{background:var(--card2)}
+.hero .hnum{font-size:52px;line-height:1;color:var(--tl)}
+.pbar{position:relative;height:16px;background:light-dark(#f6d3c9,#3a2c26);border-radius:8px;margin:12px 0 6px}
+.pbar i{display:block;height:100%;background:var(--tl);border-radius:8px}
+.pbar em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--cl);border-radius:2px}
+.red{color:var(--cl);font-weight:700}.good{color:var(--tl);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.kpis.k3 .kpi{background:var(--card2)}
+.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{display:block;font-size:13px}.kpi i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.kpi.warn{border-color:var(--cl)}.kpi.warn b{color:var(--cl)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.dt{width:100%;border-collapse:collapse;font-size:14px}.dt th,.dt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}.dt th{font-size:12px;color:var(--mut);font-weight:500}.dt tr[data-act]{cursor:pointer}
+.mini{height:8px;width:100%;min-width:60px;background:light-dark(#f6d3c9,#3a2c26);border-radius:4px;overflow:hidden}.mini i{display:block;height:100%;background:var(--tl)}
+.gear{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);cursor:pointer;display:grid;place-items:center;color:var(--ink)}.gear svg{width:20px;height:20px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.kpis.k3 .kpi b{font-size:22px}.bar{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;font-size:13.5px}}
 .srch{position:sticky;top:57px;z-index:3;background:var(--bg);padding:8px 0}
 </style>
 
@@ -206,7 +229,7 @@ const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
 
 /* ---------- state ---------- */
 const S={db:null,dl:null,dict:null,docs:{},ph:{},grp:{},req:{},vis:{},plans:{},
- set:{areas:[],route:{},products:[]},ready:{},tab:'today',date:today(),calOpen:false,calMonth:today().slice(0,7),
+ set:{areas:[],route:{},products:[]},ready:{},tab:'today',tmode:'day',date:today(),calOpen:false,calMonth:today().slice(0,7),
  dirKind:'d',dirArea:'',dirFilter:'',master:false,mStatus:'',sel:new Set(),q:'',logKind:'',reqShow:'open',sheet:null,offline:false};
 let visBy={};
 const DEF_TARGET=2;
@@ -272,7 +295,7 @@ async function del(col,id){if(!S.db)return false;try{await S.db.collection(col).
 const newId=col=>S.db?S.db.collection(col).doc().id:('x'+Date.now()+Math.random().toString(36).slice(2,7));
 const clean=o=>{const r={};for(const[k,v]of Object.entries(o)){if(v===undefined)continue;r[k]=v}return r};
 async function saveSettings(patch){const n=Object.assign({},S.set,patch);S.set=n;return put('settings','main',JSON.parse(JSON.stringify(n)))}
-async function savePlan(s,patch){const cur=Object.assign({areas:null,skip:[],extra:[]},S.plans[s]||{});const n=clean(Object.assign(cur,patch));if(n.areas===null)delete n.areas;S.plans[s]=n;return put('plans',s,n)}
+async function savePlan(s,patch){const cur=Object.assign({areas:null,skip:[],extra:[]},S.plans[s]||{});const n=clean(Object.assign(cur,patch));if(n.areas===null)delete n.areas;if(n.picks===null)delete n.picks;S.plans[s]=n;return put('plans',s,n)}
 
 /* ---------- render ---------- */
 let rq=0;
@@ -284,61 +307,196 @@ function render(){
  const od=openReqs().filter(([,r])=>r.due&&r.due<=today()).length;
  const dot=$('#reqdot');dot.hidden=!od;dot.textContent=ar(od);
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.tab?'page':'false'));
- if(S.tab==='today')renderToday();else if(S.tab==='dir')renderDir();else if(S.tab==='req')renderReq();else if(S.tab==='log')renderLog();else renderSet();
+ if(S.tab==='today')renderToday();else if(S.tab==='dir')renderDir();else if(S.tab==='req')renderReq();else if(S.tab==='log')renderLog();else if(S.tab==='dash')renderDash();else renderSet();
  if(S.sheet&&S.sheet.view)S.sheet.view();
 }
 
 /* ---------- TODAY ---------- */
 function renderToday(){
  $('#ttl').textContent='الخطة';
- const s=S.date,items=planFor(s),avail=areasOf(items),sel=selAreas(s,avail);
- const inArea=i=>sel.includes(i.d.area||'بدون منطقة')||i.forced;
- const shown=items.filter(i=>(i.st==='due'||i.st==='done')&&inArea(i));
+ const seg=`<div class="seg" style="margin-bottom:12px"><button data-act="tmode" data-v="day" aria-pressed="${S.tmode!=='plan'}">📍 اليوم</button><button data-act="tmode" data-v="plan" aria-pressed="${S.tmode==='plan'}">🗓️ البلان (أسبوع / شهر)</button></div>`;
+ if(S.tmode==='plan'){renderPlanner(seg);return}
+ const s=S.date,wd=pd(s).getDay(),ym=s.slice(0,7),pk=picksOf(s);
+ const total=Object.keys(S.docs).length;
+ let h=seg+`<div class="daybar"><button class="ic" data-act="day" data-v="-1" aria-label="اليوم السابق">›</button><div class="d"><b>${esc(dLabel(s))}</b><span class="small muted">${s===today()?'النهارده':(diffDays(s,today())>0?'بعد '+ar(diffDays(s,today()))+' يوم':ago(s))}</span></div><button class="ic" data-act="day" data-v="1" aria-label="اليوم التالي">‹</button></div>
+ <div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="calt">${S.calOpen?'اقفل التقويم':'📅 تقويم الشهر'}</button>${s!==today()?'<button class="btn sm" data-act="day" data-v="0">ارجع للنهارده</button>':''}<input type="date" id="pickd" value="${s}" style="width:auto;min-height:36px;padding:4px 8px" aria-label="اختار يوم"></div>`;
+ if(S.calOpen)h+=calHTML();
+ if(!total&&!S.ready.docs&&!S.offline){h+='<div class="card empty">بيحمّل البيانات…</div>';$('#main').innerHTML=h;bindPick();return}
+ if(!total){h+=`<div class="card empty"><h3>لسه مفيش دكاترة</h3><p>ابدأ باستيراد شيت الإكسل بتاعك، أو ضيف أول دكتور.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="import">استيراد من إكسل</button><button class="btn" data-act="new" data-k="d">ضيف دكتور</button></div></div>`;$('#main').innerHTML=h;bindPick();return}
+ const all=planFor(s);
+ let shown,avail={},sel=[],phList=[];
+ if(pk){
+  shown=pk.d.filter(id=>S.docs[id]).map(id=>{const it=all.find(i=>i.id===id);if(it)return Object.assign({},it,{st:it.st==='done'?'done':'due',planned:true});
+   const d=S.docs[id],mv=monthVisits(id,ym),sl=slotOf(d,wd);return{id,d,st:mv.some(v=>v.date===s)?'done':'due',cnt:mv.length,tg:target(d),urgent:false,forced:true,planned:true,f:sl&&sl.f||'',t:sl&&sl.t||''}});
+  phList=(pk.p||[]).filter(id=>S.ph[id]);
+ }else{
+  avail=areasOf(all);sel=selAreas(s,avail);
+  shown=all.filter(i=>(i.st==='due'||i.st==='done')&&(sel.includes(i.d.area||'بدون منطقة')||i.forced));
+ }
  const due=shown.filter(i=>i.st==='due').length,done=shown.filter(i=>i.st==='done').length,urg=shown.filter(i=>i.urgent).length;
  const reqs=openReqs().filter(([,r])=>r.due&&r.due<=s).length;
  const noSched=Object.values(S.docs).filter(d=>d.active!==false&&!(d.slots||[]).length&&!((d.rule||{}).days||[]).length).length;
- const total=Object.keys(S.docs).length;
- let h=`<div class="daybar"><button class="ic" data-act="day" data-v="-1" aria-label="اليوم السابق">›</button><div class="d"><b>${esc(dLabel(s))}</b><span class="small muted">${s===today()?'النهارده':ago(s)===''?'':(diffDays(s,today())>0?'بعد '+ar(diffDays(s,today()))+' يوم':ago(s))}</span></div><button class="ic" data-act="day" data-v="1" aria-label="اليوم التالي">‹</button></div>
- <div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="calt">${S.calOpen?'اقفل التقويم':'📅 تقويم الشهر'}</button>${s!==today()?'<button class="btn sm" data-act="day" data-v="0">ارجع للنهارده</button>':''}<input type="date" id="pickd" value="${s}" style="width:auto;min-height:36px;padding:4px 8px" aria-label="اختار يوم"></div>`;
- if(S.calOpen)h+=calHTML();
- if(!total&&!S.ready.docs&&!S.offline){h+='<div class="card empty">بيحمّل البيانات…</div>';$('#main').innerHTML=h;return}
- if(!total){h+=`<div class="card empty"><h3>لسه مفيش دكاترة</h3><p>ابدأ باستيراد شيت الإكسل بتاعك، أو ضيف أول دكتور.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="import">استيراد من إكسل</button><button class="btn" data-act="new" data-k="d">ضيف دكتور</button></div></div>`;$('#main').innerHTML=h;return}
- {const lb=S.set.lastBackup,age=lb?diffDays(today(),lb):999;if(age>=7)h+=`<div class="card row" style="background:var(--ambg);border-color:var(--am)"><div class="grow"><b>${lb?'آخر نسخة احتياطية '+esc(ago(lb)):'لسه ماعملتش نسخة احتياطية'}</b><div class="small">بياناتك على الموبايل ده بس. ابعت نسخة لنفسك على الواتساب أو الدرايف.</div></div><button class="btn sm pri" data-act="backup">ابعت نسخة</button></div>`}
- h+=`<div class="stats"><div class="stat tl"><b>${ar(due)}</b><span>مستحق</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(urg)}</b><span>لازم النهارده</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>`;
+ if(pk)h+=`<div class="stats"><div class="stat tl"><b>${ar(shown.length)}</b><span>في البلان</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(due)}</b><span>فاضل</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
+  <p class="hint">ده البلان اللي اخترته لليوم ده${phList.length?' ('+ar(phList.length)+' صيدلية)':''}. <a href="#" data-act="planday" data-v="${s}">عدّل البلان</a></p>`;
+ else {const lb=S.set.lastBackup,age=lb?diffDays(today(),lb):999;if(age>=7)h+=`<div class="card row" style="background:var(--ambg);border-color:var(--am)"><div class="grow"><b>${lb?'آخر نسخة احتياطية '+esc(ago(lb)):'لسه ماعملتش نسخة احتياطية'}</b><div class="small">بياناتك على الموبايل ده بس. ابعت نسخة لنفسك على الواتساب أو الدرايف.</div></div><button class="btn sm pri" data-act="backup">ابعت نسخة</button></div>`}
+ h+=`<div class="stats"><div class="stat tl"><b>${ar(due)}</b><span>متاح</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(urg)}</b><span>لازم النهارده</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
+  <p class="hint">مفيش بلان متسجل لليوم ده، فدول كل اللي متاحين. <a href="#" data-act="planday" data-v="${s}">اختار بلان اليوم</a></p>`;
  const al=Object.keys(avail).sort((a,b)=>areaOrder().indexOf(a)-areaOrder().indexOf(b));
- if(al.length)h+=`<div class="lbl">المناطق اللي فيها مستحقين (دوس عشان تختار مناطق اليوم)</div><div class="chips" style="margin-bottom:12px">${al.map(a=>`<button class="chip" data-act="area" data-v="${esc(a)}" aria-pressed="${sel.includes(a)}">${esc(a)} <span>${ar(avail[a])}</span></button>`).join('')}</div>`;
- // group
+ if(!pk&&al.length)h+=`<div class="lbl">المناطق اللي فيها متاحين (دوس عشان تختار مناطق اليوم)</div><div class="chips" style="margin-bottom:12px">${al.map(a=>`<button class="chip" data-act="area" data-v="${esc(a)}" aria-pressed="${sel.includes(a)}">${esc(a)} <span>${ar(avail[a])}</span></button>`).join('')}</div>`;
  const groups={};
  for(const i of shown){const k=i.d.groupId&&S.grp[i.d.groupId]?i.d.groupId:'_'+i.id;(groups[k]=groups[k]||[]).push(i)}
- const gl=Object.entries(groups).map(([k,arr])=>{arr.sort((a,b)=>(a.f||'99').localeCompare(b.f||'99')||byName(a.d,b.d));return{k,arr,f:arr.reduce((m,i)=>i.f&&i.f<m?i.f:m,'99'),urg:arr.some(i=>i.urgent)}}).sort((a,b)=>a.f.localeCompare(b.f));
- if(!gl.length)h+=`<div class="card empty">${al.length?'مفيش حد مستحق في المناطق المختارة.':'مفيش دكاترة مستحقين اليوم ده حسب المواعيد المسجلة.'}</div>`;
- const usedPh=new Set();
+ const gl=Object.entries(groups).map(([k,arr])=>{arr.sort((a,b)=>(a.f||'99').localeCompare(b.f||'99')||byName(a.d,b.d));return{k,arr,f:arr.reduce((m,i)=>i.f&&i.f<m?i.f:m,'99')}}).sort((a,b)=>a.f.localeCompare(b.f));
+ if(!gl.length)h+=`<div class="card empty">${pk?'البلان فاضي من الدكاترة.':al.length?'مفيش حد متاح في المناطق المختارة.':'مفيش دكاترة متاحين اليوم ده حسب المواعيد المسجلة.'}</div>`;
+ const usedPh=new Set(),phSet=new Set(phList);
  for(const g of gl){
   const grp=g.k[0]!=='_'?S.grp[g.k]:null;
   const ph=new Set();if(grp)(grp.pharmIds||[]).forEach(x=>ph.add(x));g.arr.forEach(i=>(i.d.pharmIds||[]).forEach(x=>ph.add(x)));
   const area=g.arr[0].d.area||'';
   h+=`<section class="grp"><div class="grph"><h3>${grp?esc(grp.name):esc(g.arr[0].d.address||area||'')||'&nbsp;'}</h3>${grp?`<button class="btn sm" data-act="det" data-k="g" data-id="${g.k}">المجموعة</button>`:''}<span class="tag gr">${esc(area)}</span></div>`;
   for(const i of g.arr)h+=docRow(i,s);
-  for(const pid of ph){const p=S.ph[pid];if(!p||p.active===false)continue;usedPh.add(pid);h+=phRow(pid,p,s)}
+  for(const pid of ph){const p=S.ph[pid];if(!p||p.active===false||usedPh.has(pid))continue;if(pk&&!phSet.has(pid))continue;usedPh.add(pid);h+=phRow(pid,p,s,!!pk)}
   h+=`</section>`;
  }
- // pharmacies in selected areas needing attention
- const pl=Object.entries(S.ph).filter(([id,p])=>p.active!==false&&!usedPh.has(id)&&sel.includes(p.area||'بدون منطقة')).map(([id,p])=>{const lv=lastVisit(id,p),gap=lv?diffDays(s,lv):999,want=Math.round(30/(+p.target||2)),rq=openReqs().some(([,r])=>r.tid===id);return{id,p,gap,want,rq,done:(visBy[id]||[]).some(v=>v.date===s)}}).filter(x=>x.done||x.rq||x.gap>=x.want).sort((a,b)=>b.gap-a.gap);
- if(pl.length){h+=`<section class="grp"><div class="grph"><h3>صيدليات في نفس المناطق محتاجة زيارة</h3></div>`;for(const x of pl)h+=phRow(x.id,x.p,s);h+=`</section>`}
- const full=items.filter(i=>i.st==='full'&&inArea(i)).length,sk=items.filter(i=>i.st==='skip'&&inArea(i));
- h+=`<p class="hint">${full?ar(full)+' دكتور كانوا مستحقين بس خلّصوا زياراتهم الشهر ده. ':''}${noSched?`<a href="#" data-act="nosched">${ar(noSched)} دكتور لسه مواعيدهم مش متسجلة</a> فمش بيظهروا في الخطة.`:''}</p>`;
- if(sk.length)h+=`<p class="hint">شيلتهم من خطة اليوم: ${sk.map(i=>`<a href="#" data-act="unskip" data-id="${i.id}">${esc(i.d.name)} ↺</a>`).join('، ')}</p>`;
- h+=`<div class="row"><button class="btn" data-act="addplan">+ ضيف دكتور لخطة اليوم ده</button></div>`;
- $('#main').innerHTML=h;
- $('#pickd').onchange=e=>{if(e.target.value){S.date=e.target.value;S.calMonth=S.date.slice(0,7);render()}};
-}
+ if(pk){const rest=phList.filter(x=>!usedPh.has(x));if(rest.length){h+=`<section class="grp"><div class="grph"><h3>صيدليات البلان</h3></div>`;for(const pid of rest)h+=phRow(pid,S.ph[pid],s,true);h+=`</section>`}
+  const extra=all.filter(i=>i.st==='due'&&!pk.d.includes(i.id)).sort((a,b)=>(b.urgent-a.urgent)||(a.f||'99').localeCompare(b.f||'99'));
+  if(extra.length)h+=`<details class="card"><summary><b>متاحين كمان اليوم ده ومش في البلان (${ar(extra.length)})</b></summary><div class="list">${extra.map(i=>`<div class="li" style="cursor:default"><div class="tm small" style="width:52px;text-align:center">${i.f?t12(i.f):'—'}</div><div class="grow" data-act="det" data-k="d" data-id="${i.id}" style="cursor:pointer"><b>${esc(i.d.name)}</b> ${i.urgent?'<span class="tag red">لازم</span>':''}<div class="small muted">${esc(i.d.area||'')} · ${ar(i.cnt)}/${ar(i.tg)} الشهر</div></div><button class="btn sm" data-act="pickadd" data-id="${i.id}">+ ضيف</button></div>`).join('')}</div></details>`;
+ }else{
+  const pl=Object.entries(S.ph).filter(([id,p])=>p.active!==false&&!usedPh.has(id)&&sel.includes(p.area||'بدون منطقة')).map(([id,p])=>{const lv=lastVisit(id,p),gap=lv?diffDays(s,lv):999,want=Math.round(30/(+p.target||2)),rq=openReqs().some(([,r])=>r.tid===id);return{id,p,gap,want,rq,done:(visBy[id]||[]).some(v=>v.date===s)}}).filter(x=>x.done||x.rq||x.gap>=x.want).sort((a,b)=>b.gap-a.gap);
+  if(pl.length){h+=`<section class="grp"><div class="grph"><h3>صيدليات في نفس المناطق محتاجة زيارة</h3></div>`;for(const x of pl)h+=phRow(x.id,x.p,s,false);h+=`</section>`}
+  const full=all.filter(i=>i.st==='full'&&(sel.includes(i.d.area||'بدون منطقة'))).length,sk=all.filter(i=>i.st==='skip');
+  h+=`<p class="hint">${full?ar(full)+' دكتور كانوا متاحين بس خلّصوا زياراتهم الشهر ده. ':''}</p>`;
+  if(sk.length)h+=`<p class="hint">شيلتهم من اليوم ده: ${sk.map(i=>`<a href="#" data-act="unskip" data-id="${i.id}">${esc(i.d.name)} ↺</a>`).join('، ')}</p>`;
+ }
+ if(noSched)h+=`<p class="hint"><a href="#" data-act="nosched">${ar(noSched)} دكتور لسه مواعيدهم مش متسجلة</a> فمش بيظهروا في الخطة.</p>`;
+ h+=`<div class="row"><button class="btn" data-act="addplan">+ ضيف دكتور لليوم ده</button></div>`;
+ $('#main').innerHTML=h;bindPick()}
+function bindPick(){const p=$('#pickd');if(p)p.onchange=e=>{if(e.target.value){S.date=e.target.value;S.calMonth=S.date.slice(0,7);render()}}}
 function docRow(i,s){
  const d=i.d,rq=openReqs().filter(([,r])=>r.tid===i.id).length,lv=lastVisit(i.id,d);
- const tags=[];if(i.urgent)tags.push('<span class="tag red">لازم النهارده</span>');if(i.forced)tags.push('<span class="tag am">مضاف يدوي</span>');if(rq)tags.push(`<span class="tag am">${ar(rq)} طلب مفتوح</span>`);if(d.cls)tags.push(`<span class="tag gr">${esc(d.cls)}</span>`);
- return `<div class="it ${i.st==='done'?'done':''}"><div class="tm">${i.f?t12(i.f):'—'}</div><div class="nm" data-act="det" data-k="d" data-id="${i.id}"><b>${esc(d.name)}</b><span class="small">${esc(d.spec||'')}${d.assistant?' · الأسيستنت: '+esc(d.assistant):''} · ${ar(i.cnt)}/${ar(i.tg)} الشهر · ${esc(ago(lv))}</span> ${tags.join(' ')}</div>${i.st==='done'?'':`<button class="btn sm" data-act="skip" data-id="${i.id}" aria-label="شيله من خطة اليوم" title="مش هزوره النهارده">✕</button>`}<button class="ok" data-act="visit" data-k="d" data-id="${i.id}" aria-label="سجل زيارة">✓</button></div>`}
-function phRow(id,p,s){
+ const tags=[];if(i.urgent)tags.push('<span class="tag red">لازم النهارده</span>');if(i.forced&&!i.planned)tags.push('<span class="tag am">مضاف يدوي</span>');if(rq)tags.push(`<span class="tag am">${ar(rq)} طلب مفتوح</span>`);if(d.cls)tags.push(`<span class="tag gr">${esc(d.cls)}</span>`);
+ return `<div class="it ${i.st==='done'?'done':''}"><div class="tm">${i.f?t12(i.f):'—'}</div><div class="nm" data-act="det" data-k="d" data-id="${i.id}"><b>${esc(d.name)}</b><span class="small">${esc(d.spec||'')}${d.assistant?' · الأسيستنت: '+esc(d.assistant):''} · ${ar(i.cnt)}/${ar(i.tg)} الشهر · ${esc(ago(lv))}</span> ${tags.join(' ')}</div>${i.st==='done'?'':`<button class="btn sm" data-act="${i.planned?'unpick':'skip'}" data-k="d" data-id="${i.id}" aria-label="شيله من اليوم ده" title="شيله من اليوم ده">✕</button>`}<button class="ok" data-act="visit" data-k="d" data-id="${i.id}" aria-label="سجل زيارة">✓</button></div>`}
+function phRow(id,p,s,planned){
  const done=(visBy[id]||[]).some(v=>v.date===s),rq=openReqs().filter(([,r])=>r.tid===id).length,lv=lastVisit(id,p);
- return `<div class="it ph ${done?'done':''}"><div class="tm">صيدلية</div><div class="nm" data-act="det" data-k="p" data-id="${id}"><b>${esc(p.name)}</b><span class="small">${p.contact?esc(p.contact)+' · ':''}${esc(ago(lv))}</span> ${rq?`<span class="tag am">${ar(rq)} طلب مفتوح</span>`:''}</div><button class="ok" data-act="visit" data-k="p" data-id="${id}" aria-label="سجل زيارة">✓</button></div>`}
+ return `<div class="it ph ${done?'done':''}"><div class="tm">صيدلية</div><div class="nm" data-act="det" data-k="p" data-id="${id}"><b>${esc(p.name)}</b><span class="small">${p.contact?esc(p.contact)+' · ':''}${esc(ago(lv))}</span> ${rq?`<span class="tag am">${ar(rq)} طلب مفتوح</span>`:''}</div>${planned&&!done?`<button class="btn sm" data-act="unpick" data-k="p" data-id="${id}" aria-label="شيلها من اليوم ده">✕</button>`:''}<button class="ok" data-act="visit" data-k="p" data-id="${id}" aria-label="سجل زيارة">✓</button></div>`}
+
+/* ---------- PLANNER (week / month) ---------- */
+const P={start:null,len:7};
+const workDays=()=>S.set.workDays||[6,0,1,2,3,4];
+const dpd=()=>+S.set.dpd||10;
+const ppd=()=>S.set.ppd===0?0:(+S.set.ppd||2);
+function picksOf(s){const p=S.plans[s];return p&&p.picks?p.picks:null}
+const inPicks=(p,id)=>p&&((p.d||[]).includes(id)||(p.p||[]).includes(id));
+function nextWorkDay(s){for(let i=1;i<=7;i++){const x=addDays(s,i);if(workDays().includes(pd(x).getDay()))return x}return addDays(s,1)}
+function rangeDays(){return Array.from({length:P.len},(_,i)=>addDays(P.start,i))}
+function monthLoad(id,ym,excl){const t=today();let n=0;
+ for(const v of (visBy[id]||[])){if(v.date.slice(0,7)!==ym)continue;if(v.date<t)n++;else if(v.date===t&&!inPicks(picksOf(t),id))n++}
+ for(const[s,p]of Object.entries(S.plans)){if(s.slice(0,7)!==ym||s<t||(excl&&excl.has(s))||!p.picks)continue;if(inPicks(p.picks,id))n++}
+ return n}
+function lastTouch(id,before,added,excl){const o=S.docs[id]||S.ph[id];let l='';const lv=lastVisit(id,o);if(lv&&lv<before)l=lv;
+ for(const[s,p]of Object.entries(S.plans))if(s<before&&s>l&&!(excl&&excl.has(s))&&p.picks&&inPicks(p.picks,id))l=s;
+ for(const[s,ids]of Object.entries(added||{}))if(s<before&&s>l&&ids.includes(id))l=s;return l}
+const minGap=tg=>Math.max(2,Math.floor(30/tg/1.5));
+function autoPlan(days,mode){
+ const todo=days.filter(s=>workDays().includes(pd(s).getDay())&&(mode==='all'||!picksOf(s))&&s>=today());
+ const excl=new Set(todo),cache={},added={},res={};
+ const L=(id,ym)=>{const k=id+'|'+ym;if(!(k in cache))cache[k]=monthLoad(id,ym,excl);return cache[k]};
+ for(const s of todo){
+  const ym=s.slice(0,7),wd=pd(s).getDay(),dt=pd(s),n=dim(dt),cands=[];
+  for(const[id,d]of Object.entries(S.docs)){
+   if(d.active===false||!ruleOk(d,s))continue;const tg=target(d),c=L(id,ym);if(c>=tg)continue;
+   const lt=lastTouch(id,s,added,excl),gap=lt?diffDays(s,lt):99;if(gap<minGap(tg))continue;
+   let rem=0;for(let i=dt.getDate();i<=n;i++){const x=ymd(new Date(dt.getFullYear(),dt.getMonth(),i));if(workDays().includes(pd(x).getDay())&&ruleOk(d,x))rem++}
+   const score=((tg-c)/Math.max(rem,1))*10+(d.cls==='A'?3:d.cls==='B'?1.5:0)+Math.min(gap,60)/15;
+   cands.push({id,d,score,area:d.area||'بدون منطقة',f:(slotOf(d,wd)||{}).f||''})}
+  const byArea={};cands.forEach(c=>{(byArea[c.area]=byArea[c.area]||[]).push(c)});
+  const route=(S.set.route||{})[wd]||[];let areas;
+  const ranked=Object.entries(byArea).map(([a,l])=>[a,l.reduce((x,c)=>x+c.score,0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  areas=route.filter(a=>byArea[a]);let cnt=areas.reduce((x,a)=>x+byArea[a].length,0);
+  for(const a of ranked){if(cnt>=dpd())break;if(areas.includes(a))continue;areas.push(a);cnt+=byArea[a].length}
+  const groups={};areas.flatMap(a=>byArea[a]).forEach(c=>{const k=c.d.groupId&&S.grp[c.d.groupId]?c.d.groupId:'_'+c.id;(groups[k]=groups[k]||[]).push(c)});
+  const gl=Object.values(groups).map(arr=>({arr:arr.sort((a,b)=>b.score-a.score),score:arr.reduce((x,c)=>x+c.score,0)/Math.sqrt(arr.length)})).sort((a,b)=>b.score-a.score);
+  const pick=[],T=dpd();
+  for(const g of gl){if(pick.length>=T)break;const room=T-pick.length;pick.push(...(g.arr.length<=room+1?g.arr:g.arr.slice(0,room)))}
+  pick.sort((a,b)=>(a.f||'99').localeCompare(b.f||'99'));
+  const near=new Set();pick.forEach(c=>{const g=c.d.groupId&&S.grp[c.d.groupId];if(g)(g.pharmIds||[]).forEach(x=>near.add(x));(c.d.pharmIds||[]).forEach(x=>near.add(x))});
+  const pc=new Set(near);Object.entries(S.ph).forEach(([pid,p])=>{if(areas.includes(p.area||'بدون منطقة'))pc.add(pid)});
+  const phs=[...pc].filter(pid=>S.ph[pid]&&S.ph[pid].active!==false).map(pid=>{const p=S.ph[pid],tg=+p.target||2,c=L(pid,ym),lt=lastTouch(pid,s,added,excl),gap=lt?diffDays(s,lt):99;return{pid,ok:c<tg&&gap>=minGap(tg),score:Math.min(gap,99)+(near.has(pid)?100:0)}}).filter(x=>x.ok).sort((a,b)=>b.score-a.score).slice(0,ppd()).map(x=>x.pid);
+  if(!pick.length&&!phs.length)continue;
+  res[s]={d:pick.map(c=>c.id),p:phs};added[s]=[...res[s].d,...phs];
+  [...res[s].d,...phs].forEach(id=>{cache[id+'|'+ym]=L(id,ym)+1});
+ }
+ return res}
+function renderPlanner(seg){
+ if(!P.start)P.start=nextWorkDay(today());
+ const days=rangeDays(),wds=workDays(),end=days[days.length-1];
+ let pdTot=0,ppTot=0,doneTot=0;const uniq=new Set();
+ for(const s of days){const p=picksOf(s);if(!p)continue;pdTot+=(p.d||[]).length;ppTot+=(p.p||[]).length;(p.d||[]).forEach(x=>uniq.add(x));(p.d||[]).forEach(id=>{if((visBy[id]||[]).some(v=>v.date===s))doneTot++})}
+ const activeN=Object.values(S.docs).filter(d=>d.active!==false).length;
+ const ym=P.start.slice(0,7),short=Object.entries(S.docs).filter(([id,d])=>d.active!==false&&((d.slots||[]).length||((d.rule||{}).days||[]).length)&&monthLoad(id,ym)<target(d)).length;
+ let h=seg+`<div class="card"><div class="g2"><div class="f"><label for="pl_s">من يوم</label><input type="date" id="pl_s" value="${P.start}"></div><div class="f"><div class="lbl">المدة</div><div class="chips">${[[7,'أسبوع'],[14,'أسبوعين'],[21,'٣ أسابيع'],[28,'شهر']].map(([n,l])=>`<button class="chip" data-act="plen" data-v="${n}" aria-pressed="${P.len===n}">${l}</button>`).join('')}</div></div></div>
+ <div class="g2"><div class="f"><label for="pl_dpd">دكاترة في اليوم</label><input type="number" id="pl_dpd" min="1" max="40" inputmode="numeric" value="${dpd()}"></div><div class="f"><label for="pl_ppd">صيدليات في اليوم</label><input type="number" id="pl_ppd" min="0" max="20" inputmode="numeric" value="${ppd()}"></div></div>
+ <div class="lbl">أيام الشغل</div><div class="chips">${WO.map(wd=>`<button class="chip" data-act="wday" data-v="${wd}" aria-pressed="${wds.includes(wd)}">${DSH[wd]}</button>`).join('')}</div>
+ <div class="acts" style="margin-top:14px"><button class="btn pri grow" data-act="autoplan" data-v="fill">✨ اقترح بلان للأيام الفاضية</button><button class="btn grow" data-act="autoplan" data-v="all">اعمل البلان من جديد</button></div>
+ <div class="acts" style="margin-top:8px"><button class="btn grow" data-act="planx">📊 تصدير البلان إكسل</button><button class="btn dan" data-act="planclr">امسح البلان</button></div></div>
+ <div class="stats"><div class="stat tl"><b>${ar(pdTot)}</b><span>زيارة دكتور</span></div><div class="stat"><b>${ar(uniq.size)}<small style="font-size:13px"> / ${ar(activeN)}</small></b><span>دكتور مغطّى</span></div><div class="stat"><b>${ar(ppTot)}</b><span>زيارة صيدلية</span></div><div class="stat red"><b>${ar(short)}</b><span>ناقصهم زيارات ${MONTHS[+ym.slice(5)-1]}</span></div></div>
+ <p class="hint">${esc(dShort(P.start))} ← ${esc(dShort(end))}. دوس على أي يوم تختار أو تعدّل الناس بإيدك.${doneTot?' اتزار منهم لحد دلوقتي '+ar(doneTot)+'.':''}</p>`;
+ for(const s of days){const p=picksOf(s),wd=pd(s).getDay(),work=wds.includes(wd),nd=p?(p.d||[]).length:0,np=p?(p.p||[]).length:0;
+  const areas=p?[...new Set((p.d||[]).map(id=>S.docs[id]&&S.docs[id].area).filter(Boolean))]:[];
+  const dn=p?(p.d||[]).filter(id=>(visBy[id]||[]).some(v=>v.date===s)).length:0;
+  const names=p?(p.d||[]).map(id=>S.docs[id]&&S.docs[id].name).filter(Boolean):[];
+  const pct=Math.min(100,Math.round(nd/dpd()*100));
+  h+=`<div class="card" data-act="planday" data-v="${s}" style="cursor:pointer;${work?'':'opacity:.55;'}${s<today()?'filter:saturate(.4);':''}"><div class="row"><b class="grow">${esc(dLabel(s))}</b>${!work?'<span class="tag gr">إجازة</span>':''}${p?`<span class="tag">${ar(nd)} دكتور${np?'، و'+ar(np)+' صيدلية':''}</span>`:'<span class="tag am">مفيش بلان</span>'}${dn?`<span class="tag gr">✓ ${ar(dn)}</span>`:''}</div>
+  ${p?`<div class="prog" style="margin:8px 0 6px;height:6px"><i style="width:${pct}%"></i></div><div class="small">${areas.map(a=>`<span class="tag gr">${esc(a)}</span>`).join(' ')}</div><div class="small muted" style="margin-top:4px">${esc(names.slice(0,5).join('، '))}${names.length>5?' و'+ar(names.length-5)+' كمان':''}</div>`:''}</div>`}
+ $('#main').innerHTML=h;
+ $('#pl_s').onchange=e=>{if(e.target.value){P.start=e.target.value;render()}};
+ $('#pl_dpd').onchange=e=>{const v=Math.max(1,Math.min(40,+e.target.value||10));saveSettings({dpd:v}).then(render)};
+ $('#pl_ppd').onchange=e=>{const v=Math.max(0,Math.min(20,+e.target.value||0));saveSettings({ppd:v}).then(render)};
+}
+function planDayForm(s){
+ const pk=picksOf(s)||{d:[],p:[]},st={s,d:new Set(pk.d||[]),p:new Set(pk.p||[]),all:false,area:null};
+ const wd=pd(s).getDay(),ym=s.slice(0,7),excl=new Set([s]);
+ const bar=()=>{const b=$('#pdbar');if(b)b.innerHTML=`<b class="grow">مختار ${ar(st.d.size)} دكتور <span style="font-weight:400">(الهدف ${ar(dpd())})</span>، و${ar(st.p.size)} صيدلية</b><button class="btn" data-act="pdsave">حفظ</button>`};
+ const list=()=>{
+  const docs=Object.entries(S.docs).filter(([id,d])=>st.d.has(id)||(d.active!==false&&(st.all||ruleOk(d,s))));
+  const cnt={};docs.forEach(([,d])=>{const a=d.area||'بدون منطقة';cnt[a]=(cnt[a]||0)+1});
+  if(st.area===null){const pa=new Set([...st.d].map(id=>S.docs[id]&&(S.docs[id].area||'بدون منطقة')).filter(Boolean));const r=((S.set.route||{})[wd]||[]).filter(a=>cnt[a]);st.area=pa.size?[...pa]:r.length?r:[]}
+  const ao=areaOrder().concat(['بدون منطقة']);
+  $('#pd_areas').innerHTML=`<button class="chip" data-act="pdarea" data-v="" aria-pressed="${!st.area.length}">كل المناطق</button>`+Object.keys(cnt).sort((a,b)=>ao.indexOf(a)-ao.indexOf(b)).map(a=>`<button class="chip" data-act="pdarea" data-v="${esc(a)}" aria-pressed="${st.area.includes(a)}">${esc(a)} ${ar(cnt[a])}</button>`).join('');
+  const vis=docs.filter(([id,d])=>!st.area.length||st.area.includes(d.area||'بدون منطقة')||st.d.has(id));
+  const byA={};vis.forEach(([id,d])=>{const a=d.area||'بدون منطقة',g=d.groupId&&S.grp[d.groupId]?d.groupId:'';((byA[a]=byA[a]||{})[g]=byA[a][g]||[]).push([id,d])});
+  let h='';
+  for(const a of Object.keys(byA).sort((x,y)=>ao.indexOf(x)-ao.indexOf(y))){h+=`<h2>${esc(a)}</h2><div class="card list" style="padding:0 10px">`;
+   for(const g of Object.keys(byA[a]).sort((x,y)=>(x?0:1)-(y?0:1))){const rows=byA[a][g].sort((x,y)=>((slotOf(x[1],wd)||{}).f||'99').localeCompare((slotOf(y[1],wd)||{}).f||'99')||byName(x[1],y[1]));
+    if(g)h+=`<div class="row" style="padding:8px 4px 2px"><b class="grow small" style="color:var(--tl)">${esc(S.grp[g].name)}</b><button class="btn sm" data-act="pdgrp" data-v="${g}">اختار المجموعة</button></div>`;
+    for(const[id,d]of rows){const sl=slotOf(d,wd),c=monthLoad(id,ym,excl)+(st.d.has(id)?1:0),tg=target(d),lv=lastVisit(id,d),ok=ruleOk(d,s);
+     h+=`<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="d" value="${id}"${st.d.has(id)?' checked':''}><div class="tm small" style="width:52px;text-align:center;font-weight:700">${sl&&sl.f?t12(sl.f):'—'}</div><div class="grow"><b>${esc(d.name)}</b> ${d.cls?`<span class="tag gr">${esc(d.cls)}</span>`:''}${!ok?' <span class="tag am">مش فاتح اليوم ده</span>':''}<div class="small muted">${esc(d.spec||'')}${d.spec?' · ':''}${c>tg?'<span class="tag red">':''}${ar(c)}/${ar(tg)} الشهر${c>tg?'</span>':''} · ${esc(ago(lv))}</div></div></label>`}}
+   h+='</div>'}
+  if(!vis.length)h+=`<div class="card empty">مفيش دكاترة متاحين${st.area.length?' في المناطق دي':''} اليوم ده. جرّب "اعرض كل الدكاترة".</div>`;
+  const phs=Object.entries(S.ph).filter(([id,p])=>st.p.has(id)||(p.active!==false&&(!st.area.length||st.area.includes(p.area||'بدون منطقة')))).sort((a,b)=>byName(a[1],b[1]));
+  if(phs.length)h+=`<h2>الصيدليات</h2><div class="card list" style="padding:0 10px">${phs.map(([id,p])=>{const c=monthLoad(id,ym,excl)+(st.p.has(id)?1:0);return `<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="p" value="${id}"${st.p.has(id)?' checked':''}><div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.area||'')} · ${ar(c)}/${ar(+p.target||2)} الشهر · ${esc(ago(lastVisit(id,p)))}</div></div></label>`}).join('')}</div>`;
+  $('#pd_list').innerHTML=h;bar()};
+ openSheet('بلان '+dLabel(s),`<div id="pdbar" class="bulk" style="top:64px"></div>
+  <label class="row small" style="margin-bottom:8px"><input type="checkbox" id="pd_all"> اعرض كل الدكاترة (حتى اللي مش فاتحين اليوم ده)</label>
+  <div class="chips" id="pd_areas" style="margin-bottom:6px"></div><div id="pd_list"></div>
+  <div class="acts" style="margin-top:12px"><button class="btn pri grow" data-act="pdsave">حفظ البلان</button>${picksOf(s)?'<button class="btn dan" data-act="pdclear">فضّي اليوم ده</button>':''}</div>`,
+  {pd:st,pdList:list,mount:()=>{list();$('#pd_all').onchange=e=>{st.all=e.target.checked;list()}}})}
+function sortByTime(ids,s){const wd=pd(s).getDay();return ids.slice().sort((a,b)=>(((S.docs[a]&&slotOf(S.docs[a],wd))||{}).f||'99').localeCompare(((S.docs[b]&&slotOf(S.docs[b],wd))||{}).f||'99'))}
+const gname=id=>id&&S.grp[id]?S.grp[id].name:'';
+async function exportPlan(){
+ if(!window.XLSX){toast('مكتبة الإكسل لسه بتحمّل، جرّب كمان ثانية');return}
+ const days=rangeDays(),rows=[],sum=[],times={};
+ for(const s of days){const p=picksOf(s);if(!p)continue;const wd=pd(s).getDay();
+  for(const id of sortByTime(p.d||[],s)){const d=S.docs[id];if(!d)continue;const sl=slotOf(d,wd);(times[id]=times[id]||[]).push(s);
+   rows.push({'التاريخ':s,'اليوم':DAYS[wd],'النوع':'دكتور','الاسم':d.name,'التخصص':d.spec||'','الفئة':d.cls||'','المنطقة':d.area||'','المجموعة':gname(d.groupId),'العنوان':d.address||'','ميعاد العيادة':sl?(sl.f||'')+(sl.t?' - '+sl.t:''):'','الأسيستنت':d.assistant||'','رقم الأسيستنت':d.assistantPhone||'','رقم العيادة':d.clinicPhone||'','موبايل':d.mobile||'','اتزار':(visBy[id]||[]).some(v=>v.date===s)?'نعم':''})}
+  for(const id of p.p||[]){const x=S.ph[id];if(!x)continue;(times[id]=times[id]||[]).push(s);
+   rows.push({'التاريخ':s,'اليوم':DAYS[wd],'النوع':'صيدلية','الاسم':x.name,'التخصص':'','الفئة':'','المنطقة':x.area||'','المجموعة':'','العنوان':x.address||'','ميعاد العيادة':'','الأسيستنت':x.contact||'','رقم الأسيستنت':x.contactPhone||'','رقم العيادة':x.phone||'','موبايل':'','اتزار':(visBy[id]||[]).some(v=>v.date===s)?'نعم':''})}
+  sum.push({'التاريخ':s,'اليوم':DAYS[wd],'عدد الدكاترة':(p.d||[]).length,'عدد الصيدليات':(p.p||[]).length,'المناطق':[...new Set((p.d||[]).map(id=>S.docs[id]&&S.docs[id].area).filter(Boolean))].join('، ')})}
+ if(!rows.length){toast('مفيش بلان في الفترة دي');return}
+ const cov=Object.entries(S.docs).filter(([,d])=>d.active!==false).map(([id,d])=>({'الاسم':d.name,'المنطقة':d.area||'','الفئة':d.cls||'','المطلوب في الشهر':target(d),'مرات في البلان':(times[id]||[]).length,'الأيام':(times[id]||[]).join('، ')})).sort((a,b)=>a['مرات في البلان']-b['مرات في البلان']);
+ const wb=XLSX.utils.book_new();[['البلان',rows],['ملخص الأيام',sum],['تغطية الدكاترة',cov]].forEach(([n,a])=>{const ws=XLSX.utils.json_to_sheet(a);ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,n)});
+ wb.Workbook={Views:[{RTL:true}]};
+ await saveFile('بلان الزيارات '+days[0]+' إلى '+days[days.length-1]+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
+
 function calHTML(){
  const[y,m]=S.calMonth.split('-').map(Number),first=new Date(y,m-1,1),n=dim(first),lead=WO.indexOf(first.getDay());
  let h=`<div class="card"><div class="row" style="margin-bottom:8px"><button class="ic btn sm" data-act="calm" data-v="-1">›</button><b class="grow" style="text-align:center">${MONTHS[m-1]} ${ar(y)}</b><button class="btn sm" data-act="calm" data-v="1">‹</button></div><div class="cal">${WO.map(x=>`<div class="h">${DSH[x]}</div>`).join('')}`;
@@ -362,6 +520,7 @@ function renderDir(){
   $('#dirst').onchange=e=>{S.mStatus=e.target.value;S.sel.clear();dirBody()};
  }
  const a=$('#dira');a.innerHTML=`<option value="">كل المناطق</option>`+areaOrder().map(x=>`<option${x===S.dirArea?' selected':''}>${esc(x)}</option>`).join('');
+ {const df=$('#dirf');[...df.querySelectorAll('option[data-x]')].forEach(o=>o.remove());if(S.dirFilter&&![...df.options].some(o=>o.value===S.dirFilter)){const o=document.createElement('option');o.value=S.dirFilter;o.dataset.x='1';const f=S.dirFilter;o.textContent='⭐ '+(FL[f]||(f.startsWith('spec:')?'تخصص: '+f.slice(5):f.startsWith('cls:')?'فئة '+f.slice(4):f.startsWith('wd:')?'عيادتهم يوم '+DAYS[+f.slice(3)]:f));df.appendChild(o)}}
  $('#dirf').value=S.dirFilter;$('#dirf').hidden=S.dirKind!=='d'||S.master;$('#dirst').value=S.mStatus;$('#dirst').hidden=!S.master||S.dirKind==='g';
  $('#ttl').textContent=S.master?'الماستر ليست':'الدليل';
  document.querySelectorAll('#dirmode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===S.master));
@@ -372,7 +531,7 @@ function dirBody(){
  if(S.master)return masterBody();
  const q=S.q,k=S.dirKind,ar_=S.dirArea,f=S.dirFilter;
  let list=Object.entries(k==='d'?S.docs:k==='p'?S.ph:S.grp).map(([id,o])=>({id,o})).filter(x=>matchQ(x.o,q)&&(!ar_||x.o.area===ar_));
- if(k==='d'&&f)list=list.filter(({id,o})=>f==='nos'?!(o.slots||[]).length:f==='noa'?!o.assistant:f==='nop'?!(o.clinicPhone||o.mobile||o.assistantPhone):f==='nog'?!o.groupId:f==='old'?(()=>{const l=lastVisit(id,o);return !l||diffDays(today(),l)>=30})():f==='off'?o.active===false:true);
+ if(k==='d'&&f)list=list.filter(({id,o})=>docFilter(f,id,o));
  if(k==='d'&&f!=='off')list=list.filter(x=>x.o.active!==false||q);
  list.sort((a,b)=>byName(a.o,b.o));
  const byArea={};for(const x of list){const a=x.o.area||'بدون منطقة';(byArea[a]=byArea[a]||[]).push(x)}
@@ -420,6 +579,92 @@ async function removeItem(k,id){
   for(const[did,d]of Object.entries(S.docs))if((d.pharmIds||[]).includes(id)){const nd=Object.assign({},d,{pharmIds:d.pharmIds.filter(x=>x!==id)});if(await put('doctors',did,nd))S.docs[did]=nd}}
  return true}
 const delMsg=(k,n)=>n>1?`تمسح ${ar(n)} ${k==='d'?'دكتور':k==='p'?'صيدلية':'مجموعة'} نهائي؟`+(k!=='g'?' لو ممكن ترجعلهم بعدين، "تعطيل" أحسن من المسح.':''):(k==='d'?'تمسح الدكتور ده نهائي؟ زياراته القديمة هتفضل في السجل. لو ممكن ترجعله بعدين، "تعطيل" أحسن.':k==='p'?'تمسح الصيدلية دي نهائي؟ لو ممكن ترجعلها بعدين، "تعطيل" أحسن.':'تمسح المجموعة؟ الدكاترة مش هيتمسحوا.');
+
+/* ---------- DASHBOARD ---------- */
+const FL={tg1:'بيتزاروا مرة في الشهر',tg2:'بيتزاروا مرتين',tg3:'بيتزاروا ٣ مرات',tg4:'بيتزاروا ٤ مرات أو أكتر',rdays:'أيام زيارة محددة بس',rweeks:'أسابيع معينة من الشهر',redge:'أول / آخر الشهر',risk:'في خطر ميكملوش زيارات الشهر',behind:'لسه ناقصهم زيارات الشهر',nolink:'من غير صيدلية قريبة'};
+function docFilter(f,id,o){
+ if(f.startsWith('spec:'))return (o.spec||'بدون تخصص')===f.slice(5);
+ if(f.startsWith('cls:'))return (o.cls||'—')===f.slice(4);
+ if(f.startsWith('wd:')){const w=+f.slice(3);return (o.slots||[]).some(s=>s.d===w)}
+ const r=o.rule||{},tg=target(o),ym=today().slice(0,7);
+ switch(f){
+  case 'nos':return !(o.slots||[]).length;case 'noa':return !o.assistant;case 'nop':return !(o.clinicPhone||o.mobile||o.assistantPhone);case 'nog':return !o.groupId;
+  case 'old':{const l=lastVisit(id,o);return !l||diffDays(today(),l)>=30}
+  case 'off':return o.active===false;
+  case 'tg1':return tg===1;case 'tg2':return tg===2;case 'tg3':return tg===3;case 'tg4':return tg>=4;
+  case 'rdays':return (r.days||[]).length>0;case 'rweeks':return (r.weeks||[]).length>0;case 'redge':return !!(+r.firstN||+r.lastN);
+  case 'behind':return monthVisits(id,ym).length<tg;
+  case 'risk':return isRisk(id,o);
+  case 'nolink':{const g=o.groupId&&S.grp[o.groupId];return !(o.pharmIds||[]).length&&!(g&&(g.pharmIds||[]).length)}
+ }return true}
+function isRisk(id,o){const t=today(),need=target(o)-monthVisits(id,t.slice(0,7)).length;if(need<=0||!((o.slots||[]).length||((o.rule||{}).days||[]).length))return false;
+ const d=pd(t),n=dim(d),wds=workDays();let c=0;for(let i=d.getDate();i<=n;i++){const x=ymd(new Date(d.getFullYear(),d.getMonth(),i));if(wds.includes(pd(x).getDay())&&ruleOk(o,x)&&!(x===t&&(visBy[id]||[]).some(v=>v.date===t)))c++}return c<need}
+function goDir(f,kind){S.tab='dir';S.dirKind=kind||'d';S.master=false;S.dirFilter=f;S.dirArea='';S.q='';$('#main').innerHTML='';window.scrollTo(0,0);render()}
+const DM={ym:null};
+function bars(rows,opt={}){const mx=Math.max(1,...rows.map(r=>r.v));return `<div class="bars">${rows.map(r=>`<div class="bar${r.f?' tap':''}"${r.f?` data-act="dgo" data-v="${esc(r.f)}"${r.k?` data-k="${r.k}"`:''}`:''}><span class="bl">${esc(r.l)}</span><span class="bt"><i style="width:${Math.max(r.v?3:0,Math.round(r.v/mx*100))}%;${r.c?'background:'+r.c:''}"></i></span><b>${ar(r.v)}</b>${r.s?`<span class="bs">${r.s}</span>`:''}</div>`).join('')}</div>`}
+function workdaysIn(ym,upto){const[y,m]=ym.split('-').map(Number),n=dim(new Date(y,m-1,1)),w=workDays();let c=0;for(let i=1;i<=n;i++){const s=ymd(new Date(y,m-1,i));if(upto&&s>upto)break;if(w.includes(pd(s).getDay()))c++}return c}
+function renderDash(){
+ $('#ttl').textContent='الداشبورد';
+ if(!DM.ym)DM.ym=today().slice(0,7);
+ const ym=DM.ym,[y,mo]=ym.split('-').map(Number),cur=ym===today().slice(0,7),past=ym<today().slice(0,7);
+ const D=Object.entries(S.docs),A=D.filter(([,d])=>d.active!==false),Pn=Object.entries(S.ph),PA=Pn.filter(([,p])=>p.active!==false);
+ if(!D.length){$('#main').innerHTML=`<div class="card empty"><h3>الداشبورد هيتملي أول ما تضيف دكاترة</h3><button class="btn pri" data-act="import">استيراد من إكسل</button></div>`;return}
+ const V=Object.values(S.vis).filter(v=>v.date.slice(0,7)===ym),VD=V.filter(v=>v.kind==='d'),VP=V.filter(v=>v.kind==='p');
+ const tgSum=A.reduce((x,[,d])=>x+target(d),0);
+ const byDoc={};VD.forEach(v=>{byDoc[v.tid]=(byDoc[v.tid]||0)+1});
+ const covered=A.reduce((x,[id,d])=>x+Math.min(byDoc[id]||0,target(d)),0);
+ const covPct=tgSum?Math.round(covered/tgSum*100):0;
+ const wdAll=workdaysIn(ym),wdDone=cur?workdaysIn(ym,today()):past?wdAll:0;
+ const expPct=wdAll?Math.round(wdDone/wdAll*100):0;
+ const perDay=wdDone?(VD.length/wdDone):0;
+ const docsDone=A.filter(([id,d])=>(byDoc[id]||0)>=target(d)).length,docsNone=A.filter(([id])=>!byDoc[id]).length;
+ const risk=cur?A.filter(([id,d])=>isRisk(id,d)).length:0;
+ const reqOpen=openReqs().length,reqLate=openReqs().filter(([,r])=>r.due&&r.due<today()).length;
+ const linkedPh=new Set();Object.values(S.grp).forEach(g=>(g.pharmIds||[]).forEach(x=>linkedPh.add(x)));A.forEach(([,d])=>(d.pharmIds||[]).forEach(x=>linkedPh.add(x)));
+ const noLinkDocs=A.filter(([id,d])=>docFilter('nolink',id,d)).length;
+ const gap=covPct-expPct;
+ let h=`<div class="daybar"><button class="ic" data-act="dmon" data-v="-1" aria-label="الشهر اللي فات">›</button><div class="d"><b>${MONTHS[mo-1]} ${ar(y)}</b><span class="small muted">${cur?'الشهر الحالي · فات '+ar(wdDone)+' من '+ar(wdAll)+' يوم شغل':past?'شهر خلص':'شهر جاي'}</span></div><button class="ic" data-act="dmon" data-v="1" aria-label="الشهر الجاي">‹</button></div>`;
+ // headline
+ h+=`<section class="card hero"><div class="lbl">تغطية زيارات الدكاترة الشهر ده</div><div class="row" style="align-items:flex-end;gap:14px"><b class="hnum">${ar(covPct)}٪</b><div class="grow small">${ar(covered)} زيارة من ${ar(tgSum)} مطلوبة${cur?`<br><span class="${gap<-5?'red':gap>5?'good':''}">${gap<-5?'متأخر عن المفروض بـ '+ar(-gap)+'٪':gap>5?'سابق المفروض بـ '+ar(gap)+'٪':'ماشي مع المفروض'}</span>`:''}</div></div>
+ <div class="pbar"><i style="width:${Math.min(100,covPct)}%"></i>${cur?`<em style="inset-inline-start:${expPct}%" title="المفروض لحد النهارده"></em>`:''}</div>${cur?`<div class="small muted">الخط الأحمر = المفروض تكون وصلت لحد النهارده (${ar(expPct)}٪)</div>`:''}</section>`;
+ h+=`<div class="kpis">
+  <div class="kpi" data-act="dgo" data-v="" data-k="d"><b>${ar(A.length)}</b><span>دكتور نشط</span>${D.length>A.length?`<i>${ar(D.length-A.length)} متوقف</i>`:''}</div>
+  <div class="kpi" data-act="dgo" data-v="" data-k="p"><b>${ar(PA.length)}</b><span>صيدلية</span><i>${ar([...linkedPh].filter(x=>S.ph[x]).length)} مربوطة بدكاترة</i></div>
+  <div class="kpi" data-act="dgo" data-v="" data-k="g"><b>${ar(Object.keys(S.grp).length)}</b><span>مجموعة (عمارة / مكان)</span></div>
+  <div class="kpi ${perDay&&perDay<dpd()*0.8?'warn':''}"><b>${ar(perDay.toFixed(1).replace('.0',''))}</b><span>دكتور في اليوم (متوسط)</span><i>الهدف ${ar(dpd())}</i></div>
+  <div class="kpi"><b>${ar(VD.length)}</b><span>زيارة دكتور</span><i>${ar(VP.length)} زيارة صيدلية</i></div>
+  <div class="kpi" data-act="dgo" data-v="behind"><b>${ar(docsDone)}</b><span>دكتور خلّص زياراته</span><i>${ar(docsNone)} لسه مازرتهمش</i></div>
+  <div class="kpi ${risk?'warn':''}" data-act="dgo" data-v="risk"><b>${ar(risk)}</b><span>في خطر ميكملوش الشهر</span><i>أيامهم الفاضلة أقل من المطلوب</i></div>
+  <div class="kpi ${reqLate?'warn':''}" data-act="tab" data-v="req"><b>${ar(reqOpen)}</b><span>طلب مستني رد</span><i>${ar(reqLate)} متأخر</i></div></div>`;
+ // frequency
+ const fq=[1,2,3,4].map(n=>({l:n===4?'٤ مرات أو أكتر':n===1?'مرة واحدة':n===2?'مرتين':'٣ مرات',v:A.filter(([,d])=>n===4?target(d)>=4:target(d)===n).length,f:'tg'+n}));
+ h+=`<section class="card"><h3>كام مرة المفروض يتزاروا في الشهر</h3><p class="hint">${ar(tgSum)} زيارة مطلوبة كل شهر ≈ ${ar(Math.round(tgSum/Math.max(1,wdAll)))} دكتور في اليوم على ${ar(wdAll)} يوم شغل.</p>${bars(fq)}</section>`;
+ // special rules
+ const rc={rdays:0,rweeks:0,redge:0,nos:0,norm:0};A.forEach(([id,d])=>{const r=d.rule||{};let sp=false;if((r.days||[]).length){rc.rdays++;sp=true}if((r.weeks||[]).length){rc.rweeks++;sp=true}if(+r.firstN||+r.lastN){rc.redge++;sp=true}if(!(d.slots||[]).length&&!(r.days||[]).length){rc.nos++;sp=true}if(!sp)rc.norm++});
+ h+=`<section class="card"><h3>حالات الزيارة الخاصة</h3>${bars([{l:'عادي (أي يوم عيادة)',v:rc.norm,c:'var(--line)'},{l:'أيام محددة بس',v:rc.rdays,f:'rdays',c:'var(--am)'},{l:'أسابيع معينة',v:rc.rweeks,f:'rweeks',c:'var(--am)'},{l:'أول / آخر الشهر',v:rc.redge,f:'redge',c:'var(--am)'},{l:'مواعيدهم مش متسجلة',v:rc.nos,f:'nos',c:'var(--cl)'}])}</section>`;
+ // specialties + class
+ const sp={};A.forEach(([,d])=>{const k=d.spec||'بدون تخصص';sp[k]=(sp[k]||0)+1});
+ const spl=Object.entries(sp).sort((a,b)=>b[1]-a[1]);
+ const cl={A:0,B:0,C:0,'—':0};A.forEach(([,d])=>{cl[d.cls||'—']=(cl[d.cls||'—']||0)+1});
+ h+=`<div class="two"><section class="card"><h3>التخصصات (${ar(spl.length)})</h3>${bars(spl.slice(0,12).map(([k,v])=>({l:k,v,f:'spec:'+k})))}${spl.length>12?`<p class="hint">و${ar(spl.length-12)} تخصص تاني.</p>`:''}</section>
+  <section class="card"><h3>الفئات</h3>${bars(Object.entries(cl).filter(([k,v])=>v||k!=='—').map(([k,v])=>({l:k==='—'?'من غير فئة':'فئة '+k,v,f:'cls:'+k,c:k==='A'?'var(--cl)':k==='B'?'var(--am)':''})))}</section></div>`;
+ // areas table
+ const areas=areaOrder();const at=areas.map(a=>{const ds=A.filter(([,d])=>(d.area||'')===a);const tg=ds.reduce((x,[,d])=>x+target(d),0),cv=ds.reduce((x,[id,d])=>x+Math.min(byDoc[id]||0,target(d)),0);return{a,n:ds.length,p:PA.filter(([,p])=>p.area===a).length,g:Object.values(S.grp).filter(g=>g.area===a).length,tg,cv,pct:tg?Math.round(cv/tg*100):0}}).filter(x=>x.n||x.p);
+ h+=`<section class="card"><h3>المناطق</h3><div class="scroll"><table class="dt"><thead><tr><th>المنطقة</th><th>دكاترة</th><th>صيدليات</th><th>مجموعات</th><th>تغطية الشهر</th></tr></thead><tbody>${at.map(x=>`<tr data-act="darea" data-v="${esc(x.a)}"><td><b>${esc(x.a)}</b>${regionOf(x.a)?`<div class="small muted">${esc(regionOf(x.a))}</div>`:''}</td><td>${ar(x.n)}</td><td>${ar(x.p)}</td><td>${ar(x.g)}</td><td><div class="mini"><i style="width:${Math.min(100,x.pct)}%"></i></div><span class="small">${ar(x.pct)}٪ · ${ar(x.cv)}/${ar(x.tg)}</span></td></tr>`).join('')}</tbody></table></div></section>`;
+ // clinic days
+ h+=`<section class="card"><h3>العيادات الفاتحة كل يوم</h3><p class="hint">عدد الدكاترة اللي عيادتهم فاتحة في كل يوم من أيام الأسبوع، عشان تعرف أنهي أيام مليانة وأنهي فاضية.</p>${bars(WO.filter(w=>workDays().includes(w)||A.some(([,d])=>(d.slots||[]).some(s=>s.d===w))).map(w=>({l:DAYS[w],v:A.filter(([,d])=>(d.slots||[]).some(s=>s.d===w)).length,f:'wd:'+w})))}</section>`;
+ // pharmacies
+ const phV=new Set(VP.map(v=>v.tid)),agg={};VP.forEach(v=>(v.items||[]).forEach(i=>{if(i.p)agg[i.p]=(agg[i.p]||0)+(+String(i.q).replace(/[٠-٩]/g,c=>AD.indexOf(c))||0)}));
+ const prods=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ h+=`<section class="card"><h3>الصيدليات</h3><div class="kpis k3"><div class="kpi"><b>${ar(phV.size)}</b><span>اتزارت الشهر ده</span><i>من ${ar(PA.length)}</i></div><div class="kpi" data-act="dgo" data-v="nolink"><b>${ar(noLinkDocs)}</b><span>دكتور من غير صيدلية قريبة</span></div><div class="kpi"><b>${ar(VP.filter(v=>(v.items||[]).length).length)}</b><span>أوردر</span></div></div>${prods.length?`<div class="lbl" style="margin-top:12px">أكتر الأصناف المطلوبة الشهر ده</div>${bars(prods.map(([k,v])=>({l:k,v,c:'var(--am)'})))}`:''}</section>`;
+ // data quality
+ const dq=[['nos','ناقصهم مواعيد عيادة'],['noa','ناقصهم اسم الأسيستنت'],['nop','ناقصهم أي رقم'],['nog','مش في مجموعة'],['old','مازرتهمش من ٣٠ يوم أو أكتر']].map(([f,l])=>({l,v:A.filter(([id,d])=>docFilter(f,id,d)).length,f,c:'var(--cl)'}));
+ const dqScore=A.length?Math.round(A.filter(([id,d])=>(d.slots||[]).length&&d.assistant&&(d.clinicPhone||d.mobile||d.assistantPhone)).length/A.length*100):0;
+ h+=`<section class="card"><h3>اكتمال البيانات: ${ar(dqScore)}٪</h3><p class="hint">نسبة الدكاترة اللي بياناتهم كاملة (مواعيد وأسيستنت ورقم). دوس على أي سطر تكمّل الناقص.</p>${bars(dq)}</section>`;
+ // trend
+ const wk=[];let st=today();while(pd(st).getDay()!==6)st=addDays(st,-1);for(let i=7;i>=0;i--){const a=addDays(st,-7*i),b=addDays(a,6);const vs=Object.values(S.vis).filter(v=>v.date>=a&&v.date<=b);wk.push({l:'أسبوع '+dShort(a),v:vs.filter(v=>v.kind==='d').length,s:vs.filter(v=>v.kind==='p').length?'+'+ar(vs.filter(v=>v.kind==='p').length)+' ص':''})}
+ h+=`<section class="card"><h3>زيارات الدكاترة آخر ٨ أسابيع</h3><p class="hint">الهدف الأسبوعي تقريبًا ${ar(dpd()*workDays().length)} زيارة. "ص" = زيارات صيدليات.</p>${bars(wk)}</section>`;
+ $('#main').innerHTML=h}
 
 /* ---------- REQUESTS ---------- */
 function nameOf(k,id){const o=k==='p'?S.ph[id]:S.docs[id];return o?o.name:'(اتمسح)'}
@@ -821,7 +1066,28 @@ document.addEventListener('click',async e=>{
  case 'skip':{const pl=S.plans[S.date]||{};await savePlan(S.date,{skip:[...new Set([...(pl.skip||[]),id])]});render();break}
  case 'unskip':{const pl=S.plans[S.date]||{};await savePlan(S.date,{skip:(pl.skip||[]).filter(x=>x!==id),extra:(pl.extra||[])});render();break}
  case 'addplan':addPlanForm();break;
- case 'apadd':{const pl=S.plans[S.date]||{};await savePlan(S.date,{extra:[...new Set([...(pl.extra||[]),id])],skip:(pl.skip||[]).filter(x=>x!==id)});const d=S.docs[id];const items=planFor(S.date),avail=areasOf(items),sel=selAreas(S.date,avail);if(d&&d.area&&!sel.includes(d.area)&&S.plans[S.date].areas)await savePlan(S.date,{areas:[...sel,d.area]});toast('اتضاف ✓');closeSheet();render();break}
+ case 'apadd':{const pk=picksOf(S.date);if(pk){await savePlan(S.date,{picks:{d:sortByTime([...new Set([...(pk.d||[]),id])],S.date),p:pk.p||[]}});toast('اتضاف للبلان ✓');closeSheet();render();break}
+  const pl=S.plans[S.date]||{};await savePlan(S.date,{extra:[...new Set([...(pl.extra||[]),id])],skip:(pl.skip||[]).filter(x=>x!==id)});const d=S.docs[id];const items=planFor(S.date),avail=areasOf(items),sel=selAreas(S.date,avail);if(d&&d.area&&!sel.includes(d.area)&&S.plans[S.date].areas)await savePlan(S.date,{areas:[...sel,d.area]});toast('اتضاف ✓');closeSheet();render();break}
+ case 'dgo':goDir(v||'',k||'d');break;
+ case 'dmon':{const[y,m]=DM.ym.split('-').map(Number);DM.ym=ymd(new Date(y,m-1+(+v),1)).slice(0,7);render();break}
+ case 'darea':S.tab='dir';S.dirKind='d';S.master=false;S.dirFilter='';S.q='';S.dirArea=v;$('#main').innerHTML='';window.scrollTo(0,0);render();break;
+ case 'tmode':S.tmode=v;render();window.scrollTo(0,0);break;
+ case 'unpick':{const pk=picksOf(S.date);if(!pk)break;const n={d:(pk.d||[]).filter(x=>x!==id),p:(pk.p||[]).filter(x=>x!==id)};await savePlan(S.date,{picks:n});toast('اتشال من البلان');render();break}
+ case 'pickadd':{const pk=picksOf(S.date)||{d:[],p:[]};await savePlan(S.date,{picks:{d:sortByTime([...new Set([...(pk.d||[]),id])],S.date),p:pk.p||[]}});toast('اتضاف للبلان ✓');render();break}
+ case 'planday':planDayForm(v);break;
+ case 'plen':P.len=+v;render();break;
+ case 'wday':{const w=new Set(workDays()),x=+v;w.has(x)?w.delete(x):w.add(x);await saveSettings({workDays:[...w]});render();break}
+ case 'autoplan':{const days=rangeDays();if(v==='all'&&days.some(x=>picksOf(x)&&x>=today())&&!await confirmBox('هيمسح البلان الموجود في الأيام الجاية من الفترة دي ويعمل واحد جديد. نكمل؟','أيوه، اعمل جديد'))break;
+  t.disabled=true;const res=autoPlan(days,v);let n=0;
+  if(v==='all')for(const x of days)if(x>=today()&&picksOf(x)&&!res[x])await savePlan(x,{picks:null});
+  for(const[x,pk]of Object.entries(res)){if(await savePlan(x,{picks:pk}))n++}
+  t.disabled=false;toast(n?'اتعمل بلان لـ '+ar(n)+' يوم ✓':'مفيش أيام فاضية أو مفيش دكاترة متاحين');render();break}
+ case 'planx':exportPlan();break;
+ case 'planclr':{const days=rangeDays().filter(x=>picksOf(x));if(!days.length){toast('مفيش بلان في الفترة دي');break}if(!await confirmBox('تمسح البلان من '+ar(days.length)+' يوم؟ الزيارات اللي اتسجلت مش هتتمسح.','أيوه، امسح'))break;for(const x of days)await savePlan(x,{picks:null});toast('البلان اتمسح');render();break}
+ case 'pdsave':{const st=S.sheet&&S.sheet.pd;if(!st)break;await savePlan(st.s,{picks:{d:sortByTime([...st.d].filter(x=>S.docs[x]),st.s),p:[...st.p].filter(x=>S.ph[x])}});toast('البلان اتحفظ ✓');closeSheet();render();break}
+ case 'pdclear':{const st=S.sheet&&S.sheet.pd;if(!st)break;await savePlan(st.s,{picks:null});toast('اليوم اتفضّى');closeSheet();render();break}
+ case 'pdgrp':{const st=S.sheet.pd;const ids=Object.entries(S.docs).filter(([,d])=>d.groupId===v&&d.active!==false).map(([i])=>i);const allIn=ids.every(i=>st.d.has(i));ids.forEach(i=>allIn?st.d.delete(i):st.d.add(i));S.sheet.pdList();break}
+ case 'pdarea':{const st=S.sheet.pd;if(!v)st.area=[];else{const a=new Set(st.area);a.has(v)?a.delete(v):a.add(v);st.area=[...a]}S.sheet.pdList();break}
  case 'nosched':S.tab='dir';S.dirKind='d';S.dirFilter='nos';$('#main').innerHTML='';render();break;
  case 'route':{const d=t.dataset.d,r=Object.assign({},S.set.route||{});const cur=new Set(r[d]||[]);cur.has(v)?cur.delete(v):cur.add(v);r[d]=[...cur];await saveSettings({route:r});render();break}
  case 'saveareas':{const list=areaOrder().map(n=>{const i=document.querySelector(`[data-area="${CSS.escape(n)}"]`);return{name:n,region:i?i.value.trim():''}});await saveSettings({areas:list});toast('اتحفظ ✓');render();break}
@@ -836,6 +1102,7 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.matches('[data-pd]')&&S.sheet&&S.sheet.pd){const set=S.sheet.pd[t.dataset.pd];t.checked?set.add(t.value):set.delete(t.value);const b=$('#pdbar');if(b)b.innerHTML=`<b class="grow">مختار ${ar(S.sheet.pd.d.size)} دكتور <span style="font-weight:400">(الهدف ${ar(dpd())})</span>، و${ar(S.sheet.pd.p.size)} صيدلية</b><button class="btn" data-act="pdsave">حفظ</button>`;return}
  if(t.matches('[data-sel]')){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);dirBody()}
  else if(t.matches('[data-selall]')){const rows=[...document.querySelectorAll('#dirbody [data-sel]')].map(x=>x.dataset.sel);rows.forEach(i=>t.checked?S.sel.add(i):S.sel.delete(i));dirBody()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)closeSheet()});
