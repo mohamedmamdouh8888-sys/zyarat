@@ -465,7 +465,7 @@ function phRow(id,p,s,planned){
 
 /* ---------- PLANNER (week / month) ---------- */
 const P={start:null,len:7};
-const workDays=()=>S.set.workDays||[6,0,1,2,3,4];
+const workDays=()=>S.set.workDays||[0,1,2,3,4];
 const dpd=()=>+S.set.dpd||10;
 const OFFT={off:'إجازة',hol:'إجازة رسمية',sick:'مرضي',meet:'اجتماع / تدريب'};
 const offOf=s=>(S.set.off||{})[s]||null;
@@ -733,7 +733,7 @@ function renderDash(){
   const cut=cur?(VD.some(v=>v.date===today())?today():addDays(today(),-1)):past?ym+'-31':'';
   const fdays=new Set();if(cut){const[yy,mm]=ym.split('-').map(Number),nn=dim(new Date(yy,mm-1,1));for(let i=1;i<=nn;i++){const x=ymd(new Date(yy,mm-1,i));if(x>cut)break;if(isWork(x))fdays.add(x)}}
   const xtra=[...new Set(VD.map(v=>v.date))].filter(x=>!fdays.has(x)&&(!cut||x<=cut));xtra.forEach(x=>fdays.add(x));
-  const VDc=VD.filter(v=>!cut||v.date<=cut),perDay=fdays.size?(VDc.length/fdays.size):0;
+  const VDc=VD.filter(v=>!cut||v.date<=cut);const regDays=new Set(VD.map(v=>v.date)).size,perDay=regDays?VD.length/regDays:0;
   const actDays=new Set(VDc.map(v=>v.date)).size,perAct=actDays?VDc.length/actDays:0;
  const docsDone=A.filter(([id,d])=>(byDoc[id]||0)>=target(d)).length,docsNone=A.filter(([id])=>!byDoc[id]).length;
  const risk=cur?A.filter(([id,d])=>isRisk(id,d)).length:0;
@@ -742,6 +742,7 @@ function renderDash(){
  const noLinkDocs=A.filter(([id,d])=>docFilter('nolink',id,d)).length;
  const gap=covPct-expPct;
  let h=`<div class="daybar"><button class="ic" data-act="dmon" data-v="-1" aria-label="الشهر اللي فات">›</button><div class="d"><b>${MONTHS[mo-1]} ${ar(y)}</b><span class="small muted">${cur?'الشهر الحالي · فات '+ar(wdDone)+' من '+ar(wdAll)+' يوم شغل':past?'شهر خلص · '+ar(wdAll)+' يوم شغل':'شهر جاي · '+ar(wdAll)+' يوم شغل'}${offs.length?' · '+ar(offs.length)+' إجازة':''}</span></div><button class="ic" data-act="dmon" data-v="1" aria-label="الشهر الجاي">‹</button></div>`;
+  h+=`<div class="row small muted" style="gap:6px;margin:-2px 0 10px;justify-content:center"><span>أيام شغلك:</span><div class="chips" style="gap:4px">${WO.map(wd=>`<button class="chip sm" data-act="wday" data-v="${wd}" aria-pressed="${workDays().includes(wd)}">${DSH[wd]}</button>`).join('')}</div></div>`;
  // headline
  h+=`<section class="card hero"><div class="lbl">تغطية زيارات الدكاترة الشهر ده</div><div class="row" style="align-items:flex-end;gap:14px"><b class="hnum">${ar(covPct)}٪</b><div class="grow small">${ar(covered)} زيارة من ${ar(tgSum)} مطلوبة${cur?`<br><span class="${gap<-5?'red':gap>5?'good':''}">${gap<-5?'متأخر عن المفروض بـ '+ar(-gap)+'٪':gap>5?'سابق المفروض بـ '+ar(gap)+'٪':'ماشي مع المفروض'}</span>`:''}</div></div>
  <div class="pbar"><i style="width:${Math.min(100,covPct)}%"></i>${cur?`<em style="inset-inline-start:${expPct}%" title="المفروض لحد النهارده"></em>`:''}</div>${cur?`<div class="small muted">الخط الأحمر = المفروض تكون وصلت لحد النهارده (${ar(expPct)}٪)</div>`:''}</section>`;
@@ -750,7 +751,7 @@ function renderDash(){
   <div class="kpi" data-act="dgo" data-v="" data-k="p"><b>${ar(PA.length)}</b><span>صيدلية</span><i>${ar([...linkedPh].filter(x=>S.ph[x]).length)} مربوطة بدكاترة</i></div>
   <div class="kpi" data-act="dgo" data-v="" data-k="g"><b>${ar(Object.keys(S.grp).length)}</b><span>مجموعة (عمارة / مكان)</span></div>
   <div class="kpi" data-act="dgo" data-v="multi"><b>${ar(A.filter(([,d])=>(d.locs||[]).length).length)}</b><span>دكتور ليه أكتر من مكان</span><i>${ar(new Set(A.flatMap(([,d])=>(d.locs||[]).filter(l=>l.type==='hospital').map(l=>norm(l.name)))).size)} مستشفى</i></div>
-  <div class="kpi ${perDay&&perDay<dpd()*0.8?'warn':''}" data-act="dayavg"><b>${ar(perDay.toFixed(1).replace('.0',''))}</b><span>دكتور في اليوم (متوسط)</span><i>على ${ar(fdays.size)} يوم شغل${offDone?' (من غير '+ar(offDone)+' إجازة)':''} · الهدف ${ar(dpd())}</i></div>
+  <div class="kpi ${perDay&&perDay<dpd()*0.8?'warn':''}" data-act="dayavg"><b>${ar(perDay.toFixed(1).replace('.0',''))}</b><span>دكتور في اليوم (متوسط)</span><i>${ar(VD.length)} زيارة ÷ ${ar(regDays)} يوم اتسجل فيه زيارات · الهدف ${ar(dpd())}</i></div>
   <div class="kpi"><b>${ar(VD.length)}</b><span>زيارة دكتور</span><i>${ar(VP.length)} زيارة صيدلية</i></div>
   <div class="kpi" data-act="dgo" data-v="behind"><b>${ar(docsDone)}</b><span>دكتور خلّص زياراته</span><i>${ar(docsNone)} لسه مازرتهمش</i></div>
   <div class="kpi ${risk?'warn':''}" data-act="dgo" data-v="risk"><b>${ar(risk)}</b><span>في خطر ميكملوش الشهر</span><i>أيامهم الفاضلة أقل من المطلوب</i></div>
@@ -1448,7 +1449,7 @@ document.addEventListener('click',async e=>{
  case 'offset':{const o=Object.assign({},S.set.off||{}),d=t.dataset.d;if(v){const n=(($('#off_n')||{}).value||'').trim();o[d]=n?{t:v,n}:{t:v}}else delete o[d];await saveSettings({off:o});closeSheet();toast(v?'اتسجل '+OFFT[v]+' ✓':'رجع يوم شغل ✓');render();break}
  case 'offdel':{const o=Object.assign({},S.set.off||{});delete o[v];await saveSettings({off:o});render();break}
  case 'offadd':{let a_=val('of_a'),b_=val('of_b')||a_;if(!a_){toast('اختار اليوم');break}if(b_<a_)[a_,b_]=[b_,a_];if(diffDays(b_,a_)>62){toast('المدة كبيرة أوي');break}const o=Object.assign({},S.set.off||{}),ty=val('of_t'),n=(val('of_n')||'').trim();let c=0;for(let x=a_;x<=b_;x=addDays(x,1))if(workDays().includes(pd(x).getDay())){o[x]=n?{t:ty,n}:{t:ty};c++}if(!c){toast('الأيام دي مش من أيام شغلك أصلا');break}await saveSettings({off:o});toast('اتسجل '+ar(c)+' يوم ✓');render();break}
- case 'dayavg':toast('المتوسط = زيارات الدكاترة ÷ أيام الشغل اللي خلصت (النهارده بيتحسب لما تسجل فيه زيارة) — من غير الإجازات');break;
+ case 'dayavg':toast('المتوسط = عدد زيارات الدكاترة ÷ عدد الأيام اللي اتسجل فيها زيارات بس');break;
  case 'tgform':tgForm(k);break;
  case 'tgk':TG.k=v;TG.spec='';TG.cls='';TG.area='';tgHead();tgList();break;
  case 'tgc':TG.cls=TG.cls===v?'':v;tgHead();tgList();break;
