@@ -69,6 +69,7 @@ nav.bar .dot{position:absolute;top:8px;inset-inline-start:calc(50% + 6px);backgr
 .chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed=true],.chip.on{background:var(--tl);color:#fff;border-color:var(--tl)}
 label.chip{user-select:none}
+.chip.sm{min-height:32px;padding:2px 10px;font-size:13px}
 label.chip:has(input:checked){background:var(--tl);color:#fff;border-color:var(--tl)}
 label.chip input{position:absolute;opacity:0;pointer-events:none}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--tlbg);color:var(--tl);font-weight:500;white-space:nowrap}
@@ -345,12 +346,15 @@ function renderToday(){
  const due=shown.filter(i=>i.st==='due').length,done=shown.filter(i=>i.st==='done').length,urg=shown.filter(i=>i.urgent).length;
  const reqs=openReqs().filter(([,r])=>r.due&&r.due<=s).length;
  const noSched=Object.values(S.docs).filter(d=>d.active!==false&&!hasAnySlots(d)&&!((d.rule||{}).days||[]).length).length;
+ {const lb=S.set.lastBackup,age=lb?diffDays(today(),lb):999;if(age>=7)h+=`<div class="card row" style="background:var(--ambg);border-color:var(--am)"><div class="grow"><b>${lb?'آخر نسخة احتياطية '+esc(ago(lb)):'لسه ماعملتش نسخة احتياطية'}</b><div class="small">بياناتك على الموبايل ده بس. ابعت نسخة لنفسك على الواتساب أو الدرايف.</div></div><button class="btn sm pri" data-act="backup">ابعت نسخة</button></div>`}
  if(pk)h+=`<div class="stats"><div class="stat tl"><b>${ar(shown.length)}</b><span>في البلان</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(due)}</b><span>فاضل</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
   <p class="hint">ده البلان اللي اخترته لليوم ده${phList.length?' ('+ar(phList.length)+' صيدلية)':''}. <a href="#" data-act="planday" data-v="${s}">عدّل البلان</a></p>`;
- else {const lb=S.set.lastBackup,age=lb?diffDays(today(),lb):999;if(age>=7)h+=`<div class="card row" style="background:var(--ambg);border-color:var(--am)"><div class="grow"><b>${lb?'آخر نسخة احتياطية '+esc(ago(lb)):'لسه ماعملتش نسخة احتياطية'}</b><div class="small">بياناتك على الموبايل ده بس. ابعت نسخة لنفسك على الواتساب أو الدرايف.</div></div><button class="btn sm pri" data-act="backup">ابعت نسخة</button></div>`}
- h+=`<div class="stats"><div class="stat tl"><b>${ar(due)}</b><span>متاح</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(urg)}</b><span>لازم النهارده</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
+ else h+=`<div class="stats"><div class="stat tl"><b>${ar(due)}</b><span>متاح</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(urg)}</b><span>لازم النهارده</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
   <p class="hint">مفيش بلان متسجل لليوم ده، فدول كل اللي متاحين. <a href="#" data-act="planday" data-v="${s}">اختار بلان اليوم</a></p>`;
  const al=Object.keys(avail).sort((a,b)=>areaOrder().indexOf(a)-areaOrder().indexOf(b));
+ if(pk){const pc={};shown.forEach(i=>{pc[i.area]=(pc[i.area]||0)+1});const pa=Object.keys(pc);
+  if(pa.length>1){const f=S.pkArea&&S.pkArea.d===s?S.pkArea.a:[];h+=`<div class="lbl">مناطق البلان (دوس عشان تعرض منطقة بس)</div><div class="chips" style="margin-bottom:12px"><button class="chip" data-act="pkarea" data-v="" aria-pressed="${!f.length}">الكل</button>${pa.sort((a,b)=>areaOrder().indexOf(a)-areaOrder().indexOf(b)).map(a=>`<button class="chip" data-act="pkarea" data-v="${esc(a)}" aria-pressed="${f.includes(a)}">${esc(a)} <span>${ar(pc[a])}</span></button>`).join('')}</div>`;
+   if(f.length){shown=shown.filter(i=>f.includes(i.area));phList=phList.filter(id=>f.includes(S.ph[id].area||'بدون منطقة'))}}}
  if(!pk&&al.length)h+=`<div class="lbl">المناطق اللي فيها متاحين (دوس عشان تختار مناطق اليوم)</div><div class="chips" style="margin-bottom:12px">${al.map(a=>`<button class="chip" data-act="area" data-v="${esc(a)}" aria-pressed="${sel.includes(a)}">${esc(a)} <span>${ar(avail[a])}</span></button>`).join('')}</div>`;
  const groups={};
  for(const i of shown){const k=i.pl&&!i.pl.primary?'L'+i.id+i.pl.key:i.d.groupId&&S.grp[i.d.groupId]?i.d.groupId:'_'+i.id;(groups[k]=groups[k]||[]).push(i)}
@@ -405,23 +409,27 @@ function lastTouch(id,before,added,excl){const o=S.docs[id]||S.ph[id];let l='';c
  for(const[s,p]of Object.entries(S.plans))if(s<before&&s>l&&!(excl&&excl.has(s))&&p.picks&&inPicks(p.picks,id))l=s;
  for(const[s,ids]of Object.entries(added||{}))if(s<before&&s>l&&ids.includes(id))l=s;return l}
 const minGap=tg=>Math.max(2,Math.floor(30/tg/1.5));
-function autoPlan(days,mode){
- const todo=days.filter(s=>workDays().includes(pd(s).getDay())&&(mode==='all'||!picksOf(s))&&s>=today());
+function dayAreas(s){const p=S.plans[s];if(p&&p.areas&&p.areas.length)return p.areas;return (S.set.route||{})[pd(s).getDay()]||[]}
+const hasOwnAreas=s=>{const p=S.plans[s];return !!(p&&p.areas&&p.areas.length)};
+function autoPlan(days,mode,ov,force){
+ const todo=days.filter(s=>force||(workDays().includes(pd(s).getDay())&&(mode==='all'||!picksOf(s))&&s>=today()));
  const excl=new Set(todo),cache={},added={},res={};
  const L=(id,ym)=>{const k=id+'|'+ym;if(!(k in cache))cache[k]=monthLoad(id,ym,excl);return cache[k]};
  for(const s of todo){
   const ym=s.slice(0,7),wd=pd(s).getDay(),dt=pd(s),n=dim(dt),cands=[];
+  const chosen=ov&&ov[s]&&ov[s].length?ov[s]:(hasOwnAreas(s)?S.plans[s].areas:null),pref=chosen||((S.set.route||{})[wd]||[]);
   for(const[id,d]of Object.entries(S.docs)){
    if(d.active===false||!ruleOk(d,s))continue;const tg=target(d),c=L(id,ym);if(c>=tg)continue;
    const lt=lastTouch(id,s,added,excl),gap=lt?diffDays(s,lt):99;if(gap<minGap(tg))continue;
    let rem=0;for(let i=dt.getDate();i<=n;i++){const x=ymd(new Date(dt.getFullYear(),dt.getMonth(),i));if(workDays().includes(pd(x).getDay())&&ruleOk(d,x))rem++}
    const score=((tg-c)/Math.max(rem,1))*10+(d.cls==='A'?3:d.cls==='B'?1.5:0)+Math.min(gap,60)/15;
-   const pl=placeOn(d,s,(S.set.route||{})[wd]||[]);cands.push({id,d,pl,score,area:pl.area||d.area||'بدون منطقة',f:(pslotOn(pl,wd)||slotOf(d,wd)||{}).f||''})}
+   const pl=placeOn(d,s,pref);cands.push({id,d,pl,score,area:pl.area||d.area||'بدون منطقة',f:(pslotOn(pl,wd)||slotOf(d,wd)||{}).f||''})}
   const byArea={};cands.forEach(c=>{(byArea[c.area]=byArea[c.area]||[]).push(c)});
   const route=(S.set.route||{})[wd]||[];let areas;
   const ranked=Object.entries(byArea).map(([a,l])=>[a,l.reduce((x,c)=>x+c.score,0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-  areas=route.filter(a=>byArea[a]);let cnt=areas.reduce((x,a)=>x+byArea[a].length,0);
-  for(const a of ranked){if(cnt>=dpd())break;if(areas.includes(a))continue;areas.push(a);cnt+=byArea[a].length}
+  if(chosen)areas=chosen.filter(a=>byArea[a]);
+  else{areas=route.filter(a=>byArea[a]);let cnt=areas.reduce((x,a)=>x+byArea[a].length,0);
+  for(const a of ranked){if(cnt>=dpd())break;if(areas.includes(a))continue;areas.push(a);cnt+=byArea[a].length}}
   const groups={};areas.flatMap(a=>byArea[a]).forEach(c=>{const k=c.pl.primary&&c.d.groupId&&S.grp[c.d.groupId]?c.d.groupId:'_'+c.id;(groups[k]=groups[k]||[]).push(c)});
   const gl=Object.values(groups).map(arr=>({arr:arr.sort((a,b)=>b.score-a.score),score:arr.reduce((x,c)=>x+c.score,0)/Math.sqrt(arr.length)})).sort((a,b)=>b.score-a.score);
   const pick=[],T=dpd();
@@ -448,14 +456,18 @@ function renderPlanner(seg){
  <div class="acts" style="margin-top:14px"><button class="btn pri grow" data-act="autoplan" data-v="fill">✨ اقترح بلان للأيام الفاضية</button><button class="btn grow" data-act="autoplan" data-v="all">اعمل البلان من جديد</button></div>
  <div class="acts" style="margin-top:8px"><button class="btn grow" data-act="planx">📊 تصدير البلان إكسل</button><button class="btn dan" data-act="planclr">امسح البلان</button></div></div>
  <div class="stats"><div class="stat tl"><b>${ar(pdTot)}</b><span>زيارة دكتور</span></div><div class="stat"><b>${ar(uniq.size)}<small style="font-size:13px"> / ${ar(activeN)}</small></b><span>دكتور مغطّى</span></div><div class="stat"><b>${ar(ppTot)}</b><span>زيارة صيدلية</span></div><div class="stat red"><b>${ar(short)}</b><span>ناقصهم زيارات ${MONTHS[+ym.slice(5)-1]}</span></div></div>
- <p class="hint">${esc(dShort(P.start))} ← ${esc(dShort(end))}. دوس على أي يوم تختار أو تعدّل الناس بإيدك.${doneTot?' اتزار منهم لحد دلوقتي '+ar(doneTot)+'.':''}</p>`;
+ <p class="hint">${esc(dShort(P.start))} ← ${esc(dShort(end))}. اختار مناطق كل يوم من الأزرار اللي تحته، وبعدين دوس "اقترح" فيملا كل يوم من مناطقه. ودوس على أي يوم تعدّل الناس بإيدك.${doneTot?' اتزار منهم لحد دلوقتي '+ar(doneTot)+'.':''}</p>`;
  for(const s of days){const p=picksOf(s),wd=pd(s).getDay(),work=wds.includes(wd),nd=p?(p.d||[]).length:0,np=p?(p.p||[]).length:0;
   const areas=p?[...new Set((p.d||[]).map(id=>S.docs[id]&&(placeOn(S.docs[id],s,routeOf(s)).area||S.docs[id].area)).filter(Boolean))]:[];
   const dn=p?(p.d||[]).filter(id=>(visBy[id]||[]).some(v=>v.date===s)).length:0;
   const names=p?(p.d||[]).map(id=>S.docs[id]&&S.docs[id].name).filter(Boolean):[];
   const pct=Math.min(100,Math.round(nd/dpd()*100));
+  const eff=dayAreas(s),own=hasOwnAreas(s),elig={};
+  for(const d of Object.values(S.docs)){if(d.active===false||!ruleOk(d,s))continue;const a=placeOn(d,s,eff).area||d.area||'بدون منطقة';elig[a]=(elig[a]||0)+1}
+  const ao=areaOrder().concat(['بدون منطقة']);
+  const chipsH=Object.keys(elig).length?`<div class="small muted" style="margin-top:8px">${own?'مناطق اليوم ده:':eff.length?'من خط السير (دوس تغيّر):':'اختار مناطق اليوم ده:'}</div><div class="chips" style="margin-top:4px">${Object.keys(elig).sort((a,b)=>ao.indexOf(a)-ao.indexOf(b)).map(a=>`<button class="chip sm" data-act="parea" data-d="${s}" data-v="${esc(a)}" aria-pressed="${eff.includes(a)}">${esc(a)} ${ar(elig[a])}</button>`).join('')}</div>`:'';
   h+=`<div class="card" data-act="planday" data-v="${s}" style="cursor:pointer;${work?'':'opacity:.55;'}${s<today()?'filter:saturate(.4);':''}"><div class="row"><b class="grow">${esc(dLabel(s))}</b>${!work?'<span class="tag gr">إجازة</span>':''}${p?`<span class="tag">${ar(nd)} دكتور${np?'، و'+ar(np)+' صيدلية':''}</span>`:'<span class="tag am">مفيش بلان</span>'}${dn?`<span class="tag gr">✓ ${ar(dn)}</span>`:''}</div>
-  ${p?`<div class="prog" style="margin:8px 0 6px;height:6px"><i style="width:${pct}%"></i></div><div class="small">${areas.map(a=>`<span class="tag gr">${esc(a)}</span>`).join(' ')}</div><div class="small muted" style="margin-top:4px">${esc(names.slice(0,5).join('، '))}${names.length>5?' و'+ar(names.length-5)+' كمان':''}</div>`:''}</div>`}
+  ${p?`<div class="prog" style="margin:8px 0 6px;height:6px"><i style="width:${pct}%"></i></div><div class="small">${areas.map(a=>`<span class="tag gr">${esc(a)}</span>`).join(' ')}</div><div class="small muted" style="margin-top:4px">${esc(names.slice(0,5).join('، '))}${names.length>5?' و'+ar(names.length-5)+' كمان':''}</div>`:''}${chipsH}</div>`}
  $('#main').innerHTML=h;
  $('#pl_s').onchange=e=>{if(e.target.value){P.start=e.target.value;render()}};
  $('#pl_dpd').onchange=e=>{const v=Math.max(1,Math.min(40,+e.target.value||10));saveSettings({dpd:v}).then(render)};
@@ -468,25 +480,29 @@ function planDayForm(s){
  const list=()=>{
   const docs=Object.entries(S.docs).filter(([id,d])=>st.d.has(id)||(d.active!==false&&(st.all||ruleOk(d,s))));
   const cnt={};docs.forEach(([,d])=>{const a=aOn(d);cnt[a]=(cnt[a]||0)+1});
+  if(st.area===null&&hasOwnAreas(s))st.area=S.plans[s].areas.slice();
   if(st.area===null){const pa=new Set([...st.d].map(id=>S.docs[id]&&aOn(S.docs[id])).filter(Boolean));const r=((S.set.route||{})[wd]||[]).filter(a=>cnt[a]);st.area=pa.size?[...pa]:r.length?r:[]}
   const ao=areaOrder().concat(['بدون منطقة']);
   $('#pd_areas').innerHTML=`<button class="chip" data-act="pdarea" data-v="" aria-pressed="${!st.area.length}">كل المناطق</button>`+Object.keys(cnt).sort((a,b)=>ao.indexOf(a)-ao.indexOf(b)).map(a=>`<button class="chip" data-act="pdarea" data-v="${esc(a)}" aria-pressed="${st.area.includes(a)}">${esc(a)} ${ar(cnt[a])}</button>`).join('');
-  const vis=docs.filter(([id,d])=>!st.area.length||st.area.includes(aOn(d))||st.d.has(id));
+  const inF=d=>!st.area.length||st.area.includes(aOn(d));
+  const vis=docs.filter(([id,d])=>inF(d));
+  const hidD=st.area.length?[...st.d].filter(id=>S.docs[id]&&!inF(S.docs[id])):[],hidP=st.area.length?[...st.p].filter(id=>S.ph[id]&&!st.area.includes(S.ph[id].area||'بدون منطقة')):[];
   const byA={};vis.forEach(([id,d])=>{const a=aOn(d),g=plOn(d).primary&&d.groupId&&S.grp[d.groupId]?d.groupId:'';((byA[a]=byA[a]||{})[g]=byA[a][g]||[]).push([id,d])});
   let h='';
-  for(const a of Object.keys(byA).sort((x,y)=>ao.indexOf(x)-ao.indexOf(y))){h+=`<h2>${esc(a)}</h2><div class="card list" style="padding:0 10px">`;
-   for(const g of Object.keys(byA[a]).sort((x,y)=>(x?0:1)-(y?0:1))){const rows=byA[a][g].sort((x,y)=>((slotOf(x[1],wd)||{}).f||'99').localeCompare((slotOf(y[1],wd)||{}).f||'99')||byName(x[1],y[1]));
+  if(hidD.length||hidP.length){const ha=[...new Set([...hidD.map(id=>aOn(S.docs[id])),...hidP.map(id=>S.ph[id].area||'بدون منطقة')])];h+=`<div class="card small" style="background:var(--ambg);border-color:var(--am)">مختار كمان ${hidD.length?ar(hidD.length)+' دكتور':''}${hidD.length&&hidP.length?' و':''}${hidP.length?ar(hidP.length)+' صيدلية':''} في مناطق مش ظاهرة دلوقتي (${esc(ha.join('، '))}). <a href="#" data-act="pdarea" data-v="">اعرض كل المناطق</a></div>`}
+  for(const a of Object.keys(byA).sort((x,y)=>ao.indexOf(x)-ao.indexOf(y))){const all_=Object.values(byA[a]).flat(),sel_=all_.filter(([id])=>st.d.has(id)).length;h+=`<h2>${esc(a)} <span class="small muted">مختار ${ar(sel_)} من ${ar(all_.length)}</span></h2><div class="card list" style="padding:0 10px">`;
+   for(const g of Object.keys(byA[a]).sort((x,y)=>(x?0:1)-(y?0:1))){const rows=byA[a][g].sort((x,y)=>(st.d.has(y[0])-st.d.has(x[0]))||((slotOf(x[1],wd)||{}).f||'99').localeCompare((slotOf(y[1],wd)||{}).f||'99')||byName(x[1],y[1]));
     if(g)h+=`<div class="row" style="padding:8px 4px 2px"><b class="grow small" style="color:var(--tl)">${esc(S.grp[g].name)}</b><button class="btn sm" data-act="pdgrp" data-v="${g}">اختار المجموعة</button></div>`;
     for(const[id,d]of rows){const P_=plOn(d),sl=pslotOn(P_,wd)||slotOf(d,wd),c=monthLoad(id,ym,excl)+(st.d.has(id)?1:0),tg=target(d),lv=lastVisit(id,d),ok=ruleOk(d,s);
      h+=`<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="d" value="${id}"${st.d.has(id)?' checked':''}><div class="tm small" style="width:52px;text-align:center;font-weight:700">${sl&&sl.f?t12(sl.f):'—'}</div><div class="grow"><b>${esc(d.name)}</b> ${d.cls?`<span class="tag gr">${esc(d.cls)}</span>`:''}${!ok?' <span class="tag am">مش فاتح اليوم ده</span>':''}${!P_.primary?' <span class="tag">📍 '+esc(placeLabel(P_))+'</span>':''}<div class="small muted">${esc(d.spec||'')}${d.spec?' · ':''}${c>tg?'<span class="tag red">':''}${ar(c)}/${ar(tg)} الشهر${c>tg?'</span>':''} · ${esc(ago(lv))}</div></div></label>`}}
    h+='</div>'}
   if(!vis.length)h+=`<div class="card empty">مفيش دكاترة متاحين${st.area.length?' في المناطق دي':''} اليوم ده. جرّب "اعرض كل الدكاترة".</div>`;
-  const phs=Object.entries(S.ph).filter(([id,p])=>st.p.has(id)||(p.active!==false&&(!st.area.length||st.area.includes(p.area||'بدون منطقة')))).sort((a,b)=>byName(a[1],b[1]));
+  const phs=Object.entries(S.ph).filter(([id,p])=>(st.p.has(id)||p.active!==false)&&(!st.area.length||st.area.includes(p.area||'بدون منطقة'))).sort((a,b)=>byName(a[1],b[1]));
   if(phs.length)h+=`<h2>الصيدليات</h2><div class="card list" style="padding:0 10px">${phs.map(([id,p])=>{const c=monthLoad(id,ym,excl)+(st.p.has(id)?1:0);return `<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="p" value="${id}"${st.p.has(id)?' checked':''}><div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.area||'')} · ${ar(c)}/${ar(+p.target||2)} الشهر · ${esc(ago(lastVisit(id,p)))}</div></div></label>`}).join('')}</div>`;
   $('#pd_list').innerHTML=h;bar()};
  openSheet('بلان '+dLabel(s),`<div id="pdbar" class="bulk" style="top:64px"></div>
   <label class="row small" style="margin-bottom:8px"><input type="checkbox" id="pd_all"> اعرض كل الدكاترة (حتى اللي مش فاتحين اليوم ده)</label>
-  <div class="chips" id="pd_areas" style="margin-bottom:6px"></div><div id="pd_list"></div>
+  <div class="chips" id="pd_areas" style="margin-bottom:8px"></div><button class="btn pri" data-act="pdsug" style="width:100%;margin-bottom:6px">✨ اقترح من المناطق المختارة</button><p class="hint" style="margin-top:0">بيعلّم على لحد ${ar(dpd())} دكتور و${ar(ppd())} صيدلية من المناطق اللي اخترتها، والباقيين بيفضلوا تحتهم من غير علامة.</p><div id="pd_list"></div>
   <div class="acts" style="margin-top:12px"><button class="btn pri grow" data-act="pdsave">حفظ البلان</button>${picksOf(s)?'<button class="btn dan" data-act="pdclear">فضّي اليوم ده</button>':''}</div>`,
   {pd:st,pdList:list,mount:()=>{list();$('#pd_all').onchange=e=>{st.all=e.target.checked;list()}}})}
 function sortByTime(ids,s){const wd=pd(s).getDay();return ids.slice().sort((a,b)=>(((S.docs[a]&&slotOf(S.docs[a],wd))||{}).f||'99').localeCompare(((S.docs[b]&&slotOf(S.docs[b],wd))||{}).f||'99'))}
@@ -1164,6 +1180,9 @@ document.addEventListener('click',async e=>{
  case 'dgo':goDir(v||'',k||'d');break;
  case 'dmon':{const[y,m]=DM.ym.split('-').map(Number);DM.ym=ymd(new Date(y,m-1+(+v),1)).slice(0,7);render();break}
  case 'darea':S.tab='dir';S.dirKind='d';S.master=false;S.dirFilter='';S.q='';S.dirArea=v;$('#main').innerHTML='';window.scrollTo(0,0);render();break;
+ case 'pdsug':{const st=S.sheet&&S.sheet.pd;if(!st)break;const ov=st.area&&st.area.length?{[st.s]:st.area}:null;const res=autoPlan([st.s],'all',ov,true)[st.s]||{d:[],p:[]};st.d=new Set(res.d);st.p=new Set(res.p);S.sheet.pdList();toast(res.d.length?'اقترحت '+ar(res.d.length)+' دكتور و'+ar(res.p.length)+' صيدلية — راجعهم ودوس حفظ':'مفيش حد متاح في المناطق دي اليوم ده');break}
+ case 'parea':{const d=t.dataset.d,cur=new Set(dayAreas(d));cur.has(v)?cur.delete(v):cur.add(v);await savePlan(d,{areas:cur.size?[...cur]:null});render();break}
+ case 'pkarea':{const cur=S.pkArea&&S.pkArea.d===S.date?S.pkArea.a:[];if(!v)S.pkArea=null;else{const st=new Set(cur);st.has(v)?st.delete(v):st.add(v);S.pkArea={d:S.date,a:[...st]}}render();break}
  case 'tmode':S.tmode=v;render();window.scrollTo(0,0);break;
  case 'unpick':{const pk=picksOf(S.date);if(!pk)break;const n={d:(pk.d||[]).filter(x=>x!==id),p:(pk.p||[]).filter(x=>x!==id)};await savePlan(S.date,{picks:n});toast('اتشال من البلان');render();break}
  case 'pickadd':{const pk=picksOf(S.date)||{d:[],p:[]};await savePlan(S.date,{picks:{d:sortByTime([...new Set([...(pk.d||[]),id])],S.date),p:pk.p||[]}});toast('اتضاف للبلان ✓');render();break}
@@ -1177,7 +1196,7 @@ document.addEventListener('click',async e=>{
   t.disabled=false;toast(n?'اتعمل بلان لـ '+ar(n)+' يوم ✓':'مفيش أيام فاضية أو مفيش دكاترة متاحين');render();break}
  case 'planx':exportPlan();break;
  case 'planclr':{const days=rangeDays().filter(x=>picksOf(x));if(!days.length){toast('مفيش بلان في الفترة دي');break}if(!await confirmBox('تمسح البلان من '+ar(days.length)+' يوم؟ الزيارات اللي اتسجلت مش هتتمسح.','أيوه، امسح'))break;for(const x of days)await savePlan(x,{picks:null});toast('البلان اتمسح');render();break}
- case 'pdsave':{const st=S.sheet&&S.sheet.pd;if(!st)break;await savePlan(st.s,{picks:{d:sortByTime([...st.d].filter(x=>S.docs[x]),st.s),p:[...st.p].filter(x=>S.ph[x])}});toast('البلان اتحفظ ✓');closeSheet();render();break}
+ case 'pdsave':{const st=S.sheet&&S.sheet.pd;if(!st)break;await savePlan(st.s,{picks:{d:sortByTime([...st.d].filter(x=>S.docs[x]),st.s),p:[...st.p].filter(x=>S.ph[x])},areas:st.area&&st.area.length?st.area:null});toast('البلان اتحفظ ✓');closeSheet();render();break}
  case 'pdclear':{const st=S.sheet&&S.sheet.pd;if(!st)break;await savePlan(st.s,{picks:null});toast('اليوم اتفضّى');closeSheet();render();break}
  case 'pdgrp':{const st=S.sheet.pd;const ids=Object.entries(S.docs).filter(([,d])=>d.groupId===v&&d.active!==false).map(([i])=>i);const allIn=ids.every(i=>st.d.has(i));ids.forEach(i=>allIn?st.d.delete(i):st.d.add(i));S.sheet.pdList();break}
  case 'pdarea':{const st=S.sheet.pd;if(!v)st.area=[];else{const a=new Set(st.area);a.has(v)?a.delete(v):a.add(v);st.area=[...a]}S.sheet.pdList();break}
