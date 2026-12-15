@@ -551,7 +551,7 @@ function renderDir(){
  document.querySelectorAll('#dirmode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===S.master));
  document.querySelectorAll('#dirseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.dirKind));
  dirBody()}
-function matchQ(o,q){if(!q)return true;const hay=norm([o.name,o.spec,o.area,o.address,o.assistant,o.contact,o.clinicPhone,o.mobile,o.assistantPhone,o.phone,o.notes,...(o.locs||[]).flatMap(l=>[l.name,l.area,l.phone])].join(' '));return norm(q).split(' ').every(w=>hay.includes(w)||phoneDigits(hay).includes(phoneDigits(w))&&phoneDigits(w).length>3)}
+function matchQ(o,q){if(!q)return true;const hay=norm([o.name,...(o.aka||[]),o.crmCode,o.spec,o.area,o.address,o.assistant,o.contact,o.clinicPhone,o.mobile,o.assistantPhone,o.phone,o.notes,...(o.locs||[]).flatMap(l=>[l.name,l.area,l.phone])].join(' '));return norm(q).split(' ').every(w=>hay.includes(w)||phoneDigits(hay).includes(phoneDigits(w))&&phoneDigits(w).length>3)}
 function dirBody(){
  if(S.master)return masterBody();
  const q=S.q,k=S.dirKind,ar_=S.dirArea,f=S.dirFilter;
@@ -729,7 +729,7 @@ function renderSet(){
  h+=`</div><div class="card"><h3>المناطق والقطاعات</h3><p class="hint">ترتيب المناطق، والقطاع اللي تبعه كل منطقة (زي "السنبلاوين وما حولها").</p><div id="arealist">${areas.map((a,i)=>`<div class="row" style="margin:6px 0"><b class="grow">${esc(a)}</b><input style="width:46%" data-area="${esc(a)}" placeholder="القطاع" value="${esc(regionOf(a))}" aria-label="القطاع"><button class="btn sm" data-act="aup" data-v="${i}" aria-label="لفوق">↑</button></div>`).join('')}</div><button class="btn sm" data-act="saveareas" style="margin-top:6px">حفظ القطاعات</button></div>
  <div class="card"><h3>الأصناف</h3><p class="hint">صنف في كل سطر. بتظهرلك اقتراحات وانت بتسجل أوردر الصيدلية.</p><textarea id="prods" rows="5">${esc((S.set.products||[]).join('\n'))}</textarea><button class="btn sm" data-act="saveprods" style="margin-top:6px">حفظ الأصناف</button></div>
  <div class="card"><h3>البيانات</h3><p class="hint">${ar(Object.keys(S.docs).length)} دكتور · ${ar(Object.keys(S.ph).length)} صيدلية · ${ar(Object.keys(S.grp).length)} مجموعة · ${ar(Object.keys(S.req).length)} طلب. البيانات محفوظة على الموبايل ده. ${S.set.lastBackup?"آخر نسخة احتياطية: "+esc(dShort(S.set.lastBackup))+".":"لسه مفيش نسخة احتياطية."} ابعت نسخة كل أسبوع لنفسك على الواتساب أو الدرايف، وتقدر ترجّعها من "استرجاع نسخة" على أي موبايل.</p>
- <div class="acts"><button class="btn pri" data-act="import">استيراد من إكسل</button><button class="btn" data-act="export">تصدير إكسل</button><button class="btn" data-act="backup">📤 ابعت نسخة احتياطية</button><button class="btn" data-act="restore">استرجاع نسخة</button></div></div>`;
+ <div class="acts"><button class="btn pri" data-act="import">استيراد من إكسل</button><button class="btn" data-act="crmren">🔁 مطابقة الأسماء مع السيستم</button><button class="btn" data-act="export">تصدير إكسل</button><button class="btn" data-act="backup">📤 ابعت نسخة احتياطية</button><button class="btn" data-act="restore">استرجاع نسخة</button></div></div>`;
  $('#main').innerHTML=h}
 
 /* ---------- SHEETS ---------- */
@@ -756,7 +756,7 @@ function docDetail(id,d){
  const phs=new Set(d.pharmIds||[]);if(g)(g.pharmIds||[]).forEach(x=>phs.add(x));
  let h=`<div class="row" style="margin-bottom:6px">${d.spec?`<span class="tag">${esc(d.spec)}</span>`:''}${d.cls?`<span class="tag gr">فئة ${esc(d.cls)}</span>`:''}<span class="tag gr">${esc(d.area||'بدون منطقة')}</span>${g?`<a href="#" class="tag" data-act="det" data-k="g" data-id="${d.groupId}">${esc(g.name)}</a>`:''}${d.active===false?'<span class="tag red">متوقف</span>':''}</div>
  <div class="acts" style="margin:10px 0"><button class="btn pri grow" data-act="visit" data-k="d" data-id="${id}">✓ سجّل زيارة</button><button class="btn grow" data-act="newreq" data-k="d" data-id="${id}">+ طلب / تذكير</button></div>
- <div class="card" style="padding:4px 14px">${kv('الأسيستنت',d.assistant?`<span class="big">${esc(d.assistant)}</span>`:'<span class="muted">مش متسجل</span>')}${phoneLine('رقم الأسيستنت',d.assistantPhone)}${phoneLine('رقم العيادة',d.clinicPhone)}${phoneLine('موبايل الدكتور',d.mobile)}${kv('العنوان',esc(d.address||''))}</div>
+ <div class="card" style="padding:4px 14px">${kv('الأسيستنت',d.assistant?`<span class="big">${esc(d.assistant)}</span>`:'<span class="muted">مش متسجل</span>')}${phoneLine('رقم الأسيستنت',d.assistantPhone)}${phoneLine('رقم العيادة',d.clinicPhone)}${phoneLine('موبايل الدكتور',d.mobile)}${kv('العنوان',esc(d.address||''))}${d.crmCode?kv('كود السيستم',esc(d.crmCode)):''}${(d.aka||[]).length?kv('أسماء تانية',esc(d.aka.join('، '))):''}</div>
  <div class="card" style="padding:4px 14px">${kv('العيادة',esc(slotsText(d))||'<span class="tag am">المواعيد مش متسجلة</span>')}${d.schedTxt?kv('من الشيت',esc(d.schedTxt)):''}${kv('الزيارة',esc(ruleText(d)))}${kv('الشهر ده',`${ar(mv)} من ${ar(target(d))} زيارة · آخر زيارة ${esc(ago(lastVisit(id,d)))}`)}</div>`;
  if((d.locs||[]).length)h+=`<h2>أماكن تانية (${ar(d.locs.length)})</h2>${d.locs.map(l=>`<div class="card" style="padding:4px 14px"><div class="kv"><div class="k">${esc(LT[l.type]||'مكان')}</div><div class="v"><b>${esc(l.name||'—')}</b> <span class="tag gr">${esc(l.area||'')}</span>${l.visit===false?' <span class="tag am">مش بيتزار هناك</span>':''}</div></div>${kv('المواعيد',esc(slotsText({slots:l.slots}))||'<span class="muted">مش متسجلة</span>')}${kv('العنوان',esc(l.address||''))}${phoneLine('التليفون',l.phone)}${l.notes?kv('ملاحظة',esc(l.notes)):''}</div>`).join('')}`;
  if(d.notes)h+=`<div class="card"><div class="lbl">ملاحظات ثابتة</div>${esc(d.notes)}</div>`;
@@ -1018,6 +1018,66 @@ function rowsToRecords(name,useSheetArea){
   if(dayCols.length&&!st){const parts=dayCols.filter(([i])=>row[i]).map(([i,d])=>DSH[d]+' '+row[i]);if(parts.length)rec.schedTxt=parts.join(' · ')}
   rec.slots=slots;out.push(rec)}
  return out}
+/* ---------- rename doctors to the CRM's account names ---------- */
+const BRICK={'el senbelaween':'السنبلاوين','sandoub':'سندوب','ezbet aql':'عزبة عقل','shaha':'شها','toukh el aklam':'طوخ الأقلام','el mansoura center 2':'المنصورة سنتر 2','el mansoura':'المنصورة','tamey el amdeed':'تمي الأمديد'};
+function areaFrom(t){const n=String(t||'').toLowerCase();for(const k of Object.keys(BRICK).sort((a,b)=>b.length-a.length))if(n.includes(k))return BRICK[k];return String(t||'').replace(/^.*-\s*/,'').trim()}
+const ntoks=n=>nkey(n).replace(/عبد\s+/g,'عبد').replace(/(ابو|ابو)\s+/g,'ابو').replace(/[()\-–.,،/]/g,' ').split(' ').filter(w=>w.length>1&&!['د','دكتور','دكتوره','ص','صيدليه'].includes(w));
+function nameScore(a,b){const A=ntoks(a),B=ntoks(b);if(!A.length||!B.length)return 0;const sb=new Set(B);let m=0;A.forEach(w=>{if(sb.has(w))m++});return (m/Math.min(A.length,B.length))*0.8+(A[0]===B[0]?0.2:0)}
+const RF=[['name','اسم الحساب في السيستم (Acc. Name) *'],['code','كود الحساب (Acc. ID)'],['area','المنطقة / Territory'],['spec','التخصص'],['cls','الفئة']];
+const RG={name:['acc name','account name','اسم الحساب','الحساب','المكان','الاسم','name'],code:['acc id','account id','كود الحساب','كود','code','id'],area:['territory','brick','منطقه','area'],spec:['spec','تخصص'],cls:['class','فئه']};
+function rGuess(h){const n=norm(h).replace(/\./g,'');for(const f of ['code','area','spec','cls','name'])if(RG[f].some(k=>n.includes(norm(k))))return f;return ''}
+let REN=null;
+function renameForm(){
+ openSheet('مطابقة الأسماء مع السيستم',`<p class="hint" style="margin-top:0">ارفع إكسل فيه أسامي الأكونتات زي ما هي في السيستم (مثلا شيت "قائمة الدكاترة" من تقرير الـ CRM، أو أي شيت فيه Acc. Name). هقارن كل اسم بالدكاترة اللي عندك، وأوريك مين قصاد مين تراجعه قبل ما أغيّر حاجة. الاسم القديم بيفضل محفوظ، فالبحث بيه والزيارات القديمة بتفضل شغالة.</p>
+ <div class="f"><input type="file" id="rnf" accept=".xlsx,.xls,.csv"></div><div id="rnb"></div>`,{mount:()=>{$('#rnf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!window.XLSX){toast('مكتبة الإكسل لسه بتحمّل، جرّب كمان ثانية');return}
+  try{IMP={wb:XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true})};renSheetUI()}catch(x){toast('مقدرتش أقرا الملف')}}}})}
+function renSheetUI(){const names=IMP.wb.SheetNames;
+ $('#rnb').innerHTML=`<div class="f"><label for="rn_s">الشيت</label><select id="rn_s">${names.map(n=>`<option${/دكاتره|دكاترة|doctor|account/i.test(n)?' selected':''}>${esc(n)}</option>`).join('')}</select></div><div id="rn_map"></div><button class="btn pri" data-act="rnmatch" style="width:100%;margin-top:8px">🔍 قارن الأسامي</button><div id="rn_res"></div>`;
+ $('#rn_s').onchange=renMap;renMap()}
+function renMap(){const{head}=sheetRows(val('rn_s'));const used=new Set();
+ let h='<div class="map" style="margin-top:8px">';for(const[f,l]of RF){let g=head.findIndex((x,i)=>!used.has(i)&&rGuess(x)===f);if(g>=0)used.add(g);h+=`<label for="rn_${f}">${esc(l)}</label><select id="rn_${f}"><option value="-1">—</option>${head.map((x,i)=>x?`<option value="${i}"${i===g?' selected':''}>${esc(x)}</option>`:'').join('')}</select>`}
+ $('#rn_map').innerHTML=h+'</div><p class="hint">نصيحة: في شيت "قائمة الدكاترة" من تقرير الـ CRM، اختار عمود "المكان / الحساب" لاسم الحساب، لأنه نفس الـ Acc. Name.</p>'}
+function renMatch(){
+ const{rows,hi}=sheetRows(val('rn_s'));const m={};for(const[f]of RF)m[f]=+$('#rn_'+f).value;if(m.name<0){toast('اختار عمود اسم الحساب');return}
+ const seen=new Set(),crm=[];
+ for(let r=hi+1;r<rows.length;r++){const row=rows[r].map(x=>String(x??'').trim()),g=f=>m[f]>=0?row[m[f]]||'':'';const name=g('name');if(!name||seen.has(nkey(name)))continue;seen.add(nkey(name));
+  crm.push({name,code:g('code'),area:g('area')?areaFrom(g('area')):'',spec:g('spec'),cls:g('cls')})}
+ const docs=Object.entries(S.docs),pairs=[];
+ crm.forEach(c=>{c.dup=(docs.find(([,d])=>String(d.name).trim()===String(c.name).trim())||[])[0]||''});
+ crm.forEach((c,i)=>{docs.forEach(([id,d])=>{if(id===c.dup)return;let sc=Math.max(nameScore(c.name,d.name),...(d.aka||[]).map(a=>nameScore(c.name,a)));if(sc<0.55)return;if(c.area&&d.area)sc+=norm(c.area)===norm(d.area)?0.1:-0.15;if(c.code&&d.crmCode&&String(c.code)===String(d.crmCode))sc=2;pairs.push([sc,i,id])})});
+ pairs.sort((a,b)=>b[0]-a[0]);const usedC=new Set(),usedD=new Set();
+ crm.forEach(c=>{c.cands=[];c.pick='';c.score=0});
+ pairs.forEach(([sc,i,id])=>{if(crm[i].cands.length<5)crm[i].cands.push([id,sc])});
+ for(const[sc,i,id]of pairs){if(usedC.has(i)||usedD.has(id))continue;usedC.add(i);usedD.add(id);crm[i].pick=id;crm[i].score=sc}
+ crm.forEach(c=>{const top=c.cands.filter(x=>x[0]!==c.pick)[0];c.sure=c.pick&&c.score>=0.85&&!(top&&top[1]>=c.score-0.05);c.same=!c.pick&&!!c.dup;c.on=c.pick?c.sure:false;if(!c.pick)c.pick='__skip'});
+ REN={crm,filter:'all'};renList()}
+function renList(){const{crm,filter}=REN;
+ const cnt={sure:crm.filter(c=>c.sure&&!c.same).length,maybe:crm.filter(c=>c.pick&&c.pick[0]!=='_'&&!c.sure).length,none:crm.filter(c=>c.pick==='__skip'||c.pick==='__new').length,same:crm.filter(c=>c.same).length};
+ const show=crm.map((c,i)=>[c,i]).filter(([c])=>filter==='all'?!c.same:filter==='sure'?c.sure&&!c.same:filter==='maybe'?c.pick&&c.pick[0]!=='_'&&!c.sure:filter==='none'?c.pick[0]==='_':true);
+ const on=crm.filter(c=>c.on&&c.pick&&c.pick!=='__skip').length;
+ let h=`<div class="card" style="background:var(--card2);margin-top:10px">${ar(crm.length)} اسم في الشيت: <b>${ar(cnt.sure)}</b> مقابلة مؤكدة، <b>${ar(cnt.maybe)}</b> محتملة محتاجة مراجعة، <b>${ar(cnt.none)}</b> مش لاقي ليهم دكتور عندك${cnt.same?'، و'+ar(cnt.same)+' اسمهم مظبوط أصلا':''}.</div>
+ <div class="seg" style="margin:8px 0">${[['all','الكل'],['sure','مؤكدة'],['maybe','محتملة'],['none','مش لاقيهم']].map(([k,l])=>`<button data-act="rnf" data-v="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')}</div>
+ <div class="bulk" style="top:64px"><b class="grow">هيتغيّر ${ar(on)} اسم</b><button class="btn" data-act="rnapply">✓ طبّق</button></div><div class="card list" style="padding:0 10px">`;
+ for(const[c,i]of show){const opts=[...c.cands.map(([id,sc])=>`<option value="${id}"${c.pick===id?' selected':''}>${esc(S.docs[id].name)}${S.docs[id].area?' — '+esc(S.docs[id].area):''} (${ar(Math.round(Math.min(sc,1)*100))}٪)</option>`),(c.dup?'':`<option value="__new"${c.pick==='__new'?' selected':''}>➕ مش موجود — ضيفه دكتور جديد</option>`),`<option value="__skip"${c.pick==='__skip'?' selected':''}>— سيبه</option>`].join('');
+  h+=`<div class="li" style="cursor:default;align-items:flex-start"><input type="checkbox" data-rn="${i}"${c.on?' checked':''} style="margin-top:6px"><div class="grow"><b>${esc(c.name)}</b> ${c.dup&&c.pick[0]!=='_'?'<span class="tag red">متكرر — هيتدمج</span> ':''}${c.sure?'<span class="tag">مؤكد</span>':c.pick&&c.pick[0]!=='_'?'<span class="tag am">محتمل</span>':''}<div class="small muted">${esc([c.area,c.spec,c.code&&'كود '+c.code].filter(Boolean).join(' · '))}</div><select data-rns="${i}" style="margin-top:4px;min-height:38px;padding:4px 8px;font-size:14px">${opts}</select></div></div>`}
+ if(!show.length)h+='<p class="muted">مفيش.</p>';
+ $('#rn_res').innerHTML=h+'</div>'}
+async function mergeInto(from,to){
+ let vs=Object.entries(S.vis).filter(([,v])=>v.tid===from);
+ try{const q=await S.db.collection('visits').where('tid','==',from).get();q.docs.forEach(dd=>{if(!vs.some(([i])=>i===dd.id))vs.push([dd.id,dd.data()])})}catch(e){}
+ for(const[i,v]of vs){const nv=Object.assign({},v,{tid:to});if(await put('visits',i,nv))S.vis[i]=nv}
+ for(const[i,r]of Object.entries(S.req))if(r.tid===from){const nr=Object.assign({},r,{tid:to});if(await put('requests',i,nr))S.req[i]=nr}
+ for(const[s_,pl]of Object.entries(S.plans)){const pk=pl.picks;if(!pk||!(pk.d||[]).includes(from))continue;const d=[...new Set((pk.d||[]).map(x=>x===from?to:x))];await savePlan(s_,{picks:{d,p:pk.p||[]}})}
+ await del('doctors',from)}
+async function renApply(){const{crm}=REN;const todo=crm.filter(c=>c.on&&c.pick!=='__skip');if(!todo.length){toast('مفيش حاجة متعلّم عليها');return}
+ let n=0,a=0;for(const c of todo){
+  if(c.pick==='__new'){const id=newId('doctors'),d=clean({name:c.name,area:c.area,spec:c.spec,cls:(c.cls||'').toUpperCase().slice(0,1),crmCode:c.code||undefined,active:true,target:DEF_TARGET,created:today(),slots:[],rule:{days:[],weeks:[]}});if(await put('doctors',id,d)){S.docs[id]=d;a++}continue}
+  const o=S.docs[c.pick];if(!o)continue;const x=c.dup&&S.docs[c.dup]?S.docs[c.dup]:null;const aka=[...new Set([...(o.aka||[]),o.name,...(x?x.aka||[]:[])])].filter(y=>y!==c.name);
+  const d=clean(Object.assign({},o,{name:c.name,aka,crmCode:c.code||o.crmCode||(x&&x.crmCode),spec:o.spec||c.spec||(x&&x.spec),cls:o.cls||(c.cls||'').toUpperCase().slice(0,1)||(x&&x.cls)||undefined,groupId:o.groupId||(x&&x.groupId)||'',address:o.address||(x&&x.address)||'',last:[o.last||'',x&&x.last||''].sort().pop()||undefined,updated:today()}));
+  if(x){await mergeInto(c.dup,c.pick);delete S.docs[c.dup]}
+  if(await put('doctors',c.pick,d)){S.docs[c.pick]=d;n++;c.same=true;c.on=false}}
+ toast('اتغيّر '+ar(n)+' اسم'+(a?' واتضاف '+ar(a)+' دكتور':'')+' ✓');renList();schedule()}
+
 /* old visit log import */
 const VFIELDS=[['date','التاريخ *'],['name','اسم الدكتور / الصيدلية *'],['type','النوع (دكتور / صيدلية)'],['area','المنطقة'],['time','الساعة'],['note','اللي حصل / الملاحظة'],['prod','الصنف'],['qty','الكمية'],['bonus','البونص / الخصم'],['stock','كان عنده كام']];
 const VG={date:['تاريخ','date'],qty:['كميه','الكميه','عدد','qty','علب'],bonus:['بونص','خصم','bonus','discount'],stock:['مخزون','رصيد','stock','عنده'],prod:['صنف','منتج','دواء','product','item'],time:['ساعه','الساعه','وقت','time'],type:['النوع','نوع','type'],area:['منطقه','area','البلد','مركز'],note:['ملاحظ','تعليق','note','حصل','تفاصيل','comment','الزياره'],name:['اسم','دكتور','الطبيب','صيدليه','العميل','name','الجهه']};
@@ -1037,7 +1097,7 @@ function parseDateCell(v){if(v==null||v==='')return '';if(v instanceof Date&&!is
  m=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;let d=+m[1],mo=+m[2];if(mo>12&&d<=12)[d,mo]=[mo,d];if(mo<1||mo>12||d<1||d>31)return '';return y+'-'+pad(mo)+'-'+pad(d)}return ''}
 function parseTimeCell(v){if(v instanceof Date&&!isNaN(v))return pad(v.getHours())+':'+pad(v.getMinutes());if(typeof v==='number'&&v<1){const m=Math.round(v*1440);return pad(Math.floor(m/60))+':'+pad(m%60)}const r=parseRange(String(v||''));return r.f||''}
 const nkey=n=>norm(n).replace(/^(د\s*\/\s*|د\.\s*|د\s+|دكتور[ه]?\s+|ا\.?\s*د\s*\/?\s*|صيدليه\s+|ص\s*\/\s*)/,'').replace(/[\/\.\-_]/g,' ').replace(/\s+/g,' ').trim();
-function matcher(){const D={},P={};const add=(M,id,o)=>{const k=nkey(o.name);if(k)(M[k]=M[k]||[]).push([id,o])};Object.entries(S.docs).forEach(([i,o])=>add(D,i,o));Object.entries(S.ph).forEach(([i,o])=>add(P,i,o));
+function matcher(){const D={},P={};const add=(M,id,o)=>{[o.name,...(o.aka||[])].forEach(n=>{const k=nkey(n);if(k&&!(M[k]||[]).some(x=>x[0]===id))(M[k]=M[k]||[]).push([id,o])})};Object.entries(S.docs).forEach(([i,o])=>add(D,i,o));Object.entries(S.ph).forEach(([i,o])=>add(P,i,o));
  const find=(M,name,area)=>{const k=nkey(name);if(!k)return null;let c=M[k];if(!c){const ks=Object.keys(M).filter(x=>k.length>=4&&x.length>=4&&(x.includes(k)||k.includes(x)));if(ks.length===1)c=M[ks[0]];else return null}if(c.length>1&&area){const a=c.filter(([,o])=>norm(o.area)===norm(area));if(a.length)c=a}return c[0][0]};
  return{doc:(n,a)=>find(D,n,a),ph:(n,a)=>find(P,n,a),addDoc:(id,o)=>add(D,id,o),addPh:(id,o)=>add(P,id,o)}}
 function vCollect(){
@@ -1180,6 +1240,10 @@ document.addEventListener('click',async e=>{
  case 'dgo':goDir(v||'',k||'d');break;
  case 'dmon':{const[y,m]=DM.ym.split('-').map(Number);DM.ym=ymd(new Date(y,m-1+(+v),1)).slice(0,7);render();break}
  case 'darea':S.tab='dir';S.dirKind='d';S.master=false;S.dirFilter='';S.q='';S.dirArea=v;$('#main').innerHTML='';window.scrollTo(0,0);render();break;
+ case 'crmren':renameForm();break;
+ case 'rnmatch':renMatch();break;
+ case 'rnf':REN.filter=v;renList();break;
+ case 'rnapply':t.disabled=true;await renApply();t.disabled=false;break;
  case 'pdsug':{const st=S.sheet&&S.sheet.pd;if(!st)break;const ov=st.area&&st.area.length?{[st.s]:st.area}:null;const res=autoPlan([st.s],'all',ov,true)[st.s]||{d:[],p:[]};st.d=new Set(res.d);st.p=new Set(res.p);S.sheet.pdList();toast(res.d.length?'اقترحت '+ar(res.d.length)+' دكتور و'+ar(res.p.length)+' صيدلية — راجعهم ودوس حفظ':'مفيش حد متاح في المناطق دي اليوم ده');break}
  case 'parea':{const d=t.dataset.d,cur=new Set(dayAreas(d));cur.has(v)?cur.delete(v):cur.add(v);await savePlan(d,{areas:cur.size?[...cur]:null});render();break}
  case 'pkarea':{const cur=S.pkArea&&S.pkArea.d===S.date?S.pkArea.a:[];if(!v)S.pkArea=null;else{const st=new Set(cur);st.has(v)?st.delete(v):st.add(v);S.pkArea={d:S.date,a:[...st]}}render();break}
@@ -1215,6 +1279,8 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.matches('[data-rn]')&&REN){REN.crm[+t.dataset.rn].on=t.checked;const b=document.querySelector('#rn_res .bulk b');if(b)b.textContent='هيتغيّر '+ar(REN.crm.filter(c=>c.on&&c.pick!=='__skip').length)+' اسم';return}
+ if(t.matches('[data-rns]')&&REN){const c=REN.crm[+t.dataset.rns];c.pick=t.value;c.on=t.value!=='__skip';renList();return}
  if(t.matches('[data-pd]')&&S.sheet&&S.sheet.pd){const set=S.sheet.pd[t.dataset.pd];t.checked?set.add(t.value):set.delete(t.value);const b=$('#pdbar');if(b)b.innerHTML=`<b class="grow">مختار ${ar(S.sheet.pd.d.size)} دكتور <span style="font-weight:400">(الهدف ${ar(dpd())})</span>، و${ar(S.sheet.pd.p.size)} صيدلية</b><button class="btn" data-act="pdsave">حفظ</button>`;return}
  if(t.matches('[data-sel]')){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);dirBody()}
  else if(t.matches('[data-selall]')){const rows=[...document.querySelectorAll('#dirbody [data-sel]')].map(x=>x.dataset.sel);rows.forEach(i=>t.checked?S.sel.add(i):S.sel.delete(i));dirBody()}});
