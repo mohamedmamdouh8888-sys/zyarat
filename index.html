@@ -1022,7 +1022,9 @@ function rowsToRecords(name,useSheetArea){
 const BRICK={'el senbelaween':'السنبلاوين','sandoub':'سندوب','ezbet aql':'عزبة عقل','shaha':'شها','toukh el aklam':'طوخ الأقلام','el mansoura center 2':'المنصورة سنتر 2','el mansoura':'المنصورة','tamey el amdeed':'تمي الأمديد'};
 function areaFrom(t){const n=String(t||'').toLowerCase();for(const k of Object.keys(BRICK).sort((a,b)=>b.length-a.length))if(n.includes(k))return BRICK[k];return String(t||'').replace(/^.*-\s*/,'').trim()}
 const ntoks=n=>nkey(n).replace(/عبد\s+/g,'عبد').replace(/(ابو|ابو)\s+/g,'ابو').replace(/[()\-–.,،/]/g,' ').split(' ').filter(w=>w.length>1&&!['د','دكتور','دكتوره','ص','صيدليه'].includes(w));
-function nameScore(a,b){const A=ntoks(a),B=ntoks(b);if(!A.length||!B.length)return 0;const sb=new Set(B);let m=0;A.forEach(w=>{if(sb.has(w))m++});return (m/Math.min(A.length,B.length))*0.8+(A[0]===B[0]?0.2:0)}
+const COMMON=new Set(['محمد','احمد','محمود','مصطفي','علي','السيد','حسن','حسين','ابراهيم','عبدالله','عبدالرحمن','عبدالعزيز','يوسف','خالد','عمر','عمرو','ايمن','اسامه','طارق','وليد','ياسر','هاني','عادل','سامي','سامح']);
+function nameScore(a,b){const A=ntoks(a),B=ntoks(b);if(!A.length||!B.length)return 0;const pool=[...B];let m=0,rare=0;A.forEach(w=>{const k=pool.indexOf(w);if(k>=0){pool.splice(k,1);m++;if(!COMMON.has(w))rare++}});
+ let sc=(m/Math.min(A.length,B.length))*0.8+(A[0]===B[0]?0.2:0);if(m&&!rare)sc*=0.6;return sc}
 const RF=[['name','اسم الحساب في السيستم (Acc. Name) *'],['code','كود الحساب (Acc. ID)'],['area','المنطقة / Territory'],['spec','التخصص'],['cls','الفئة']];
 const RG={name:['acc name','account name','اسم الحساب','الحساب','المكان','الاسم','name'],code:['acc id','account id','كود الحساب','كود','code','id'],area:['territory','brick','منطقه','area'],spec:['spec','تخصص'],cls:['class','فئه']};
 function rGuess(h){const n=norm(h).replace(/\./g,'');for(const f of ['code','area','spec','cls','name'])if(RG[f].some(k=>n.includes(norm(k))))return f;return ''}
