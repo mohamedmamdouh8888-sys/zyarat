@@ -935,11 +935,11 @@ function micClick(b){
 function wireDict(){const d=S.dict;d.onFinal(({text})=>{const el=micT&&document.getElementById(micT);if(el&&text){el.value=(el.value?el.value.trimEnd()+' ':'')+text}});d.onState(({state})=>{if(state==='idle'){micT=null;document.querySelectorAll('.mic.on').forEach(b=>{b.classList.remove('on');b.textContent='🎤 اتكلم'})}})}
 
 /* ---------- Excel import ---------- */
-const FIELDS=[['name','الاسم *'],['spec','التخصص'],['area','المنطقة'],['address','العنوان'],['clinicPhone','رقم العيادة / التليفون'],['mobile','الموبايل'],['assistant','اسم الأسيستنت'],['assistantPhone','رقم الأسيستنت'],['sched','المواعيد (نص)'],['cls','الفئة'],['notes','ملاحظات'],['type','النوع (دكتور/صيدلية)']];
-const GUESS={assistantPhone:['رقم الاسيستنت','رقم المساعد','تليفون الاسيستنت','موبايل الاسيستنت','رقم السكرتير'],assistant:['اسيستنت','مساعد','سكرتير','assistant','سكرتاريه'],clinicPhone:['رقم العياده','تليفون العياده','تليفون','تلفون','phone','رقم'],mobile:['موبايل','محمول','mobile','جوال'],spec:['تخصص','specialty','التخصص'],area:['منطقه','مركز','البلد','المدينه','area','city','قريه'],address:['عنوان','address','مكان','العياده'],sched:['مواعيد','ميعاد','المعاد','الايام','schedule','time'],cls:['فئه','تصنيف','class','كلاس'],notes:['ملاحظ','notes','comment'],type:['النوع','نوع','type'],name:['اسم','دكتور','الطبيب','name','الصيدليه','صيدليه']};
+const FIELDS=[['name','الاسم *'],['spec','التخصص'],['area','المنطقة'],['address','العنوان'],['clinicPhone','رقم العيادة / التليفون'],['mobile','الموبايل'],['assistant','اسم الأسيستنت'],['assistantPhone','رقم الأسيستنت'],['sched','المواعيد (نص)'],['cls','الفئة'],['notes','ملاحظات'],['type','النوع (دكتور/صيدلية)'],['group','المجموعة / المجمع']];
+const GUESS={assistantPhone:['رقم الاسيستنت','رقم المساعد','تليفون الاسيستنت','موبايل الاسيستنت','رقم السكرتير'],assistant:['اسيستنت','مساعد','سكرتير','assistant','سكرتاريه'],clinicPhone:['رقم العياده','تليفون العياده','تليفون','تلفون','phone','رقم'],mobile:['موبايل','محمول','mobile','جوال'],spec:['تخصص','specialty','التخصص'],area:['منطقه','مركز','البلد','المدينه','area','city','قريه'],address:['عنوان','address','مكان','العياده'],sched:['مواعيد','ميعاد','المعاد','الايام','schedule','time'],cls:['فئه','تصنيف','class','كلاس'],notes:['ملاحظ','notes','comment'],type:['النوع','نوع','type'],group:['مجموعه','مجمع','group','المبنى','العماره'],name:['اسم','دكتور','الطبيب','name','الصيدليه','صيدليه']};
 const DAYKEYS=[['سبت',6],['احد',0],['الحد',0],['اتنين',1],['اثنين',1],['الاثنين',1],['تنين',1],['ثلاث',2],['تلات',2],['اربع',3],['اربعاء',3],['خميس',4],['جمع',5]];
 function dayOfHeader(h){const n=norm(h).replace(/^ال/,'');if(n.length>12)return -1;for(const[k,d]of DAYKEYS)if(n.includes(k.replace(/^ال/,'')))return d;return -1}
-function guessField(h){const n=norm(h);if(!n)return '';if(dayOfHeader(h)>=0&&n.length<=10)return '';for(const f of ['assistantPhone','assistant','mobile','clinicPhone','spec','area','sched','cls','notes','type','address','name'])if(GUESS[f].some(k=>n.includes(norm(k))))return f;return ''}
+function guessField(h){const n=norm(h);if(!n)return '';if(dayOfHeader(h)>=0&&n.length<=10)return '';for(const f of ['assistantPhone','assistant','mobile','clinicPhone','spec','area','sched','cls','notes','group','type','address','name'])if(GUESS[f].some(k=>n.includes(norm(k))))return f;return ''}
 function parseTime(str,pm){const m=String(str).match(/(\d{1,2})(?:[:.](\d{2}))?/);if(!m)return '';let h=+m[1];const mi=m[2]?+m[2]:0;if(h>24)return '';if(pm&&h<12)h+=12;return pad(h%24)+':'+pad(mi)}
 function parseRange(seg){const s=norm(seg);const am=/(^|\s)ص(\s|$)|صباح/.test(s);const m=s.match(/(\d{1,2}(?:[:.]\d{2})?)\s*(?:-|–|الي|لل|ل|to)\s*(\d{1,2}(?:[:.]\d{2})?)/);let f='',t='';
  const H=x=>+String(x).split(/[:.]/)[0];
@@ -996,7 +996,7 @@ function rowsToRecords(name,useSheetArea){
  for(let r=hi+1;r<rows.length;r++){const row=rows[r].map(x=>String(x??'').trim());const filled=row.filter(Boolean);if(!filled.length)continue;
   if(chk('im_sec')&&filled.length===1&&!(/\d/.test(filled[0]))&&filled[0].length<40&&!/^\s*(د\s*\/|د\.|د\s|دكتور|دكتوره|ا\.?\s*د|أ\.?\s*د|صيدل|مستشفي|مستشفى|عياد|بولي|مركز طبي)/.test(filled[0])){sec=filled[0];continue}
   const g=f=>m[f]>=0?row[m[f]]||'':'';const name_=g('name');if(!name_)continue;
-  const rec={name:name_,spec:g('spec'),area:g('area')||sec||defA,address:g('address'),clinicPhone:g('clinicPhone'),mobile:g('mobile'),assistant:g('assistant'),assistantPhone:g('assistantPhone'),cls:g('cls').toUpperCase().slice(0,1),notes:g('notes'),type:g('type')};
+  const rec={name:name_,spec:g('spec'),area:g('area')||sec||defA,address:g('address'),clinicPhone:g('clinicPhone'),mobile:g('mobile'),assistant:g('assistant'),assistantPhone:g('assistantPhone'),cls:g('cls').toUpperCase().slice(0,1),notes:g('notes'),type:g('type'),group:g('group')};
   let slots=[];const st=g('sched');if(st){slots=parseSched(st);rec.schedTxt=st}
   for(const[i,d]of dayCols){const c=row[i];if(c){const r_=parseRange(c);slots=slots.filter(x=>x.d!==d);slots.push(clean({d,f:r_.f||undefined,t:r_.t||undefined}))}}
   if(dayCols.length&&!st){const parts=dayCols.filter(([i])=>row[i]).map(([i,d])=>DSH[d]+' '+row[i]);if(parts.length)rec.schedTxt=parts.join(' · ')}
@@ -1067,6 +1067,7 @@ async function impGo(){
  const all=chk('im_all'),names=all?IMP.wb.SheetNames:[val('im_s')];let recs=[];for(const n of names)recs=recs.concat(rowsToRecords(n,all));
  const kind=val('im_k');if(!recs.length){toast('مفيش صفوف');return}
  const pg=$('#im_pg');pg.hidden=false;const bar=pg.querySelector('i');let n=0,add=0,upd=0;
+ const keyG={};for(const[id,g]of Object.entries(S.grp))keyG[norm(g.name)+'|'+norm(g.area)]=id;let ng=0;
  const keyD={},keyP={};for(const[id,d]of Object.entries(S.docs))keyD[norm(d.name)+'|'+norm(d.area)]=id;for(const[id,p]of Object.entries(S.ph))keyP[norm(p.name)+'|'+norm(p.area)]=id;
  for(const r of recs){n++;bar.style.width=(n/recs.length*100)+'%';$('#im_prev').textContent='بيستورد '+ar(n)+' من '+ar(recs.length)+'…';
   const isP=kind==='p'||(kind==='auto'&&(/صيدل|pharm/i.test(r.type)||/^\s*صيدلي/.test(r.name)));
@@ -1075,9 +1076,10 @@ async function impGo(){
    const nid=id||newId('pharmacies');if(await put('pharmacies',nid,p)){S.ph[nid]=p;keyP[k]=nid;id?upd++:add++}}
   else{const k=norm(r.name)+'|'+norm(r.area),id=keyD[k];const base=id?S.docs[id]:{active:true,target:DEF_TARGET,created:today(),rule:{days:[],weeks:[]}};
    const d=clean(Object.assign({},base,{name:r.name,spec:base.spec||r.spec,area:base.area||r.area,address:base.address||r.address,clinicPhone:base.clinicPhone||r.clinicPhone,mobile:base.mobile||r.mobile,assistant:base.assistant||r.assistant,assistantPhone:base.assistantPhone||r.assistantPhone,cls:base.cls||r.cls,notes:base.notes||r.notes,slots:(base.slots||[]).length?base.slots:r.slots,schedTxt:base.schedTxt||r.schedTxt}));
+   if(r.group&&!d.groupId){const gk=norm(r.group)+'|'+norm(d.area);let gid=keyG[gk];if(!gid){gid=newId('groups');const g={name:r.group,area:d.area||'',pharmIds:[],created:today()};if(await put('groups',gid,g)){S.grp[gid]=g;keyG[gk]=gid;ng++}else gid=''}if(gid)d.groupId=gid}
    const nid=id||newId('doctors');if(await put('doctors',nid,d)){S.docs[nid]=d;keyD[k]=nid;id?upd++:add++}}
  }
- $('#im_prev').textContent='خلص: '+ar(add)+' جديد، '+ar(upd)+' اتحدّث.';toast('الاستيراد خلص ✓');schedule()}
+ $('#im_prev').textContent='خلص: '+ar(add)+' جديد، '+ar(upd)+' اتحدّث'+(ng?'، و'+ar(ng)+' مجموعة اتعملت':'')+'.';toast('الاستيراد خلص ✓');schedule()}
 
 /* ---------- export / backup ---------- */
 async function saveFile(name,data){
