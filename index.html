@@ -604,6 +604,38 @@ function planDayForm(s){
   {pd:st,pdList:list,mount:()=>{list();$('#pd_all').onchange=e=>{st.all=e.target.checked;list()}}})}
 function sortByTime(ids,s){const wd=pd(s).getDay();return ids.slice().sort((a,b)=>(((S.docs[a]&&slotOf(S.docs[a],wd))||{}).f||'99').localeCompare(((S.docs[b]&&slotOf(S.docs[b],wd))||{}).f||'99'))}
 const gname=id=>id&&S.grp[id]?S.grp[id].name:'';
+const ENDAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function brickEn(a){const n=norm(a);for(const[en,ar_]of Object.entries(BRICK))if(norm(ar_)===n)return en.replace(/(^|\s)\S/g,c=>c.toUpperCase());return a||''}
+function crmInfo(k,o){if(k==='p')return{sec:'Pharmacies',poly:'',name:o.name};
+ for(const n of [o.name,...(o.aka||[])]){const m=String(n).match(/^(.+?)\s+-\s+((?:مجمع|مست+شف).+)$/);if(m)return{sec:'Poly Clinics',poly:m[2].trim(),name:m[1].trim()}}
+ const g=o.groupId&&S.grp[o.groupId];if(g&&/مجمع|مست+شف|poly/i.test(g.name))return{sec:'Poly Clinics',poly:g.name,name:o.name};
+ if(/^[A-Za-z]/.test(o.name)&&/مجمع|مست+شف/.test(o.address||''))return{sec:'Poly Clinics',poly:o.address,name:o.name};
+ return{sec:'Clinic',poly:'',name:String(o.name).replace(/^\s*(د\s*[\/.]\s*|دكتور[ةه]?\s+)/,'').trim()}}
+function crmSheets(days){const by={};for(const s of days){const p=picksOf(s);if(!p)continue;(by[s.slice(0,7)]=by[s.slice(0,7)]||[]).push(s)}
+ const out=[];const SO={'Clinic':0,'Poly Clinics':1,'Pharmacies':2};
+ for(const[ym,ds]of Object.entries(by)){const[y,m]=ym.split('-').map(Number),n=dim(new Date(y,m-1,1)),acc={};
+  for(const s of ds){const p=picksOf(s),dd=+s.slice(8);for(const[k,ids]of [['d',p.d||[]],['p',p.p||[]]])for(const id of ids){const o=(k==='d'?S.docs:S.ph)[id];if(!o)continue;const key=k+id;(acc[key]=acc[key]||{k,id,o,days:new Set()}).days.add(dd)}}
+  const rows=Object.values(acc).map(a=>{const c=crmInfo(a.k,a.o);return Object.assign(c,{a})}).sort((x,y)=>SO[x.sec]-SO[y.sec]||x.poly.localeCompare(y.poly,'ar')||x.name.localeCompare(y.name,'ar'));
+  const H=['القسم في السيستم','اسم المجمع (Poly Clinics Name)','الاسم على السيستم','Acc. ID','Class','Specialty','Brick'],dh=[];for(let d=1;d<=n;d++){const wd=new Date(y,m-1,d).getDay();dh.push(d+' '+ENDAY[wd]+(wd===5?' (Friday)':''))}
+  const aoa=[[...H,...dh,'عدد الزيارات','الأيام','الاسم في الأبلكيشن']];
+  for(const r of rows){const o=r.a.o,ds_=[...r.a.days].sort((a,b)=>a-b);aoa.push([r.sec,r.poly,r.name,o.crmCode||'',o.cls||'',r.a.k==='p'?'Pharmacy':(o.spec||''),brickEn(o.area),...dh.map((_,i)=>r.a.days.has(i+1)?'✓':''),ds_.length,ds_.join(', '),o.name])}
+  const tot=['المجموع','','','','','',''];for(let d=1;d<=n;d++)tot.push(rows.filter(r=>r.a.days.has(d)).length||'');aoa.push([...tot,rows.reduce((x,r)=>x+r.a.days.size,0),'','']);
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:13},{wch:30},{wch:28},{wch:9},{wch:6},{wch:16},{wch:18},...dh.map(()=>({wch:7})),{wch:8},{wch:22},{wch:28}];ws['!freeze']={xSplit:3,ySplit:1};ws['!views']=[{RTL:false}];
+  out.push(['للسيستم '+ym,ws,MONTHS[m-1]+' '+y])}
+ return out}
+function crmGuide(months){const L=[
+ ['تعليمات لإدخال البلان على السيستم (للـ AI أو لأي حد بيدخله)'],[''],
+ ['الصفحة','pulpo-eipico.cloud ← Visits ← صفحة Grouped Planned Visits للشهر المطلوب ('+months.join('، ')+')'],
+ ['الشيت','استخدم شيت "للسيستم YYYY-MM" للشهر ده. كل صف = أكونت واحد على السيستم، وكل عمود يوم من أيام الشهر.'],
+ ['1','لكل صف: روح للقسم المكتوب في عمود "القسم في السيستم" (Clinic أو Poly Clinics أو Pharmacies).'],
+ ['2','لو القسم Poly Clinics: دوّر على اسم المجمع (عمود "اسم المجمع") في عناوين المجمعات، وبعدين على السطر اللي اسمه زي عمود "الاسم على السيستم" تحته (زي Pedia أو ENT أو Pedia 1).'],
+ ['3','لو القسم Clinic أو Pharmacies: دوّر على السطر بالاسم في عمود "الاسم على السيستم"، واتأكد بالـ Acc. ID أو الـ Brick والـ Specialty لو في أكتر من اسم شبه بعض.'],
+ ['4','علّم مربع كل يوم عليه ✓ في الصف ده (الأرقام نفسها موجودة في عمود "الأيام"). متشيلش أي علامة موجودة قبل كده.'],
+ ['5','الأيام المكتوب جنبها (Friday) إجازة، مفيش فيها حاجة.'],
+ ['6','بعد ما تخلص كل الصفوف دوس Save مرة واحدة في آخر الصفحة.'],
+ ['7','راجع: عدد العلامات في كل يوم لازم يساوي صف "المجموع" في آخر الشيت، ولو في أكونت مش لاقيه اكتبه في قايمة وكمّل الباقي.'],
+ [''],['ملحوظة','عمود "الاسم في الأبلكيشن" للمرجعة بس، مش لازم يكون نفس الاسم على السيستم.']];
+ const ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[{wch:10},{wch:120}];ws['!views']=[{RTL:true}];return ws}
 async function exportPlan(){
  if(!window.XLSX){toast('مكتبة الإكسل لسه بتحمّل، جرّب كمان ثانية');return}
  const days=rangeDays(),rows=[],sum=[],times={};
@@ -615,7 +647,8 @@ async function exportPlan(){
   sum.push({'التاريخ':s,'اليوم':DAYS[wd],'عدد الدكاترة':(p.d||[]).length,'عدد الصيدليات':(p.p||[]).length,'المناطق':[...new Set((p.d||[]).map(id=>S.docs[id]&&(placeOn(S.docs[id],s,routeOf(s)).area||S.docs[id].area)).filter(Boolean))].join('، ')})}
  if(!rows.length){toast('مفيش بلان في الفترة دي');return}
  const cov=Object.entries(S.docs).filter(([,d])=>d.active!==false).map(([id,d])=>({'الاسم':d.name,'المنطقة':d.area||'','الفئة':d.cls||'','المطلوب في الشهر':target(d),'مرات في البلان':(times[id]||[]).length,'الأيام':(times[id]||[]).join('، ')})).sort((a,b)=>a['مرات في البلان']-b['مرات في البلان']);
- const wb=XLSX.utils.book_new();[['البلان',rows],['ملخص الأيام',sum],['تغطية الدكاترة',cov]].forEach(([n,a])=>{const ws=XLSX.utils.json_to_sheet(a);ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,n)});
+  const wb=XLSX.utils.book_new();const cs=crmSheets(days);cs.forEach(([n,ws])=>XLSX.utils.book_append_sheet(wb,ws,n));if(cs.length)XLSX.utils.book_append_sheet(wb,crmGuide(cs.map(x=>x[2])),'تعليمات الإدخال');
+  [['البلان',rows],['ملخص الأيام',sum],['تغطية الدكاترة',cov]].forEach(([n,a])=>{const ws=XLSX.utils.json_to_sheet(a);ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,n)});
  wb.Workbook={Views:[{RTL:true}]};
  await saveFile('بلان الزيارات '+days[0]+' إلى '+days[days.length-1]+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
 
@@ -1226,7 +1259,7 @@ function rowsToRecords(name,useSheetArea){
   rec.slots=slots;out.push(rec)}
  return out}
 /* ---------- rename doctors to the CRM's account names ---------- */
-const BRICK={'el senbelaween':'السنبلاوين','sandoub':'سندوب','ezbet aql':'عزبة عقل','shaha':'شها','toukh el aklam':'طوخ الأقلام','el mansoura center 2':'المنصورة سنتر 2','el mansoura':'المنصورة','tamey el amdeed':'تمي الأمديد'};
+const BRICK={'el senbelaween':'السنبلاوين','el bramon':'البرامون','shoubra sandy':'شبرا سندي','sandoub':'سندوب','ezbet aql':'عزبة عقل','shaha':'شها','toukh el aklam':'طوخ الأقلام','el mansoura center 2':'المنصورة سنتر 2','el mansoura':'المنصورة','tamey el amdeed':'تمي الأمديد'};
 function areaFrom(t){const n=String(t||'').toLowerCase();for(const k of Object.keys(BRICK).sort((a,b)=>b.length-a.length))if(n.includes(k))return BRICK[k];return String(t||'').replace(/^.*-\s*/,'').trim()}
 const ntoks=n=>nkey(n).replace(/عبد\s+/g,'عبد').replace(/(ابو|ابو)\s+/g,'ابو').replace(/[()\-–.,،/]/g,' ').split(' ').filter(w=>w.length>1&&!['د','دكتور','دكتوره','ص','صيدليه'].includes(w));
 const COMMON=new Set(['محمد','احمد','محمود','مصطفي','علي','السيد','حسن','حسين','ابراهيم','عبدالله','عبدالرحمن','عبدالعزيز','يوسف','خالد','عمر','عمرو','ايمن','اسامه','طارق','وليد','ياسر','هاني','عادل','سامي','سامح']);
@@ -1332,7 +1365,7 @@ function slotCands(v){const parts=String(v.name).split(/\s+-\s+/),slot=parts[0],
  const pw=norm(place).replace(/[()]/g,' ').split(' ').filter(w=>w.length>2&&!PLACE_STOP.has(w)),sk=specKeys(slot);
  return Object.entries(S.docs).map(([id,d])=>{const hay=norm([d.name,d.address,d.notes,...(d.aka||[]),d.groupId&&S.grp[d.groupId]?S.grp[d.groupId].name:'',...(d.locs||[]).map(l=>l.name)].join(' '));
   const pl=pw.filter(w=>hay.includes(w)).length,sp=sk.length&&specKeys((d.spec||'')+' '+d.name).some(k=>sk.includes(k))?1:0,ar_=v.area&&norm(d.area)===norm(v.area)?1:0;
-  return{id,d,pl,sp,ar:ar_,sc:pl*2+sp*3+ar_}}).filter(x=>x.pl||(x.sp&&x.ar)).sort((a,b)=>b.sc-a.sc||byName(a.d,b.d)).slice(0,12)}
+  const ex=nkey(String(d.name).replace(/\(\s*\d+\s*\)/g,''))===nkey(slot)?1:0;return{id,d,pl,sp:sp||ex,ar:ar_,sc:pl*2+sp*3+ar_+ex*8}}).filter(x=>x.pl||(x.sp&&x.ar)).sort((a,b)=>b.sc-a.sc||byName(a.d,b.d)).slice(0,12)}
 function vPreview(){const c=vCollect();if(!c)return;const{list,bad}=c;IMP.v=c;IMP.vpick=IMP.vpick||{};
  const matched=list.filter(v=>v.tid),un=list.filter(v=>!v.tid),unNames=[...new Map(un.map(v=>[nkey(v.name)+v.kind,v])).values()];
  const dates=list.map(v=>v.date).sort();
