@@ -791,7 +791,8 @@ function renderDash(){
  const covPct=tgSum?Math.round(covered/tgSum*100):0;
  const byDocN=id=>byDoc[id]||0;
  const visitedN=A.filter(([id])=>byDocN(id)>0).length, onceN=A.filter(([id])=>byDocN(id)===1).length, twiceN=A.filter(([id])=>byDocN(id)===2).length, threeN=A.filter(([id])=>byDocN(id)>=3).length;
- const cov1=A.length?Math.round(visitedN/A.length*100):0, freq2=visitedN?Math.round(twiceN/visitedN*100):0;
+ const doneN=A.filter(([id])=>byDocN(id)>=2).length;
+ const cov1=A.length?Math.round(visitedN/A.length*100):0, freq2=visitedN?Math.round(doneN/visitedN*100):0;
  const wdAll=workdaysIn(ym),wdDone=cur?workdaysIn(ym,today()):past?wdAll:0,offs=offIn(ym);
  const expPct=wdAll?Math.round(wdDone/wdAll*100):0;
  const cut=cur?(VD.some(v=>v.date===today())?today():addDays(today(),-1)):past?ym+'-31':'';
@@ -809,10 +810,10 @@ function renderDash(){
  h+=`<section class="card hero2"><div class="lbl">زيارات الدكاترة الشهر ده</div><div class="hrow2"><div class="hbig">${ar(covered)}<span class="hsub"> من ${ar(tgSum)} زيارة</span></div><div class="hpct">${ar(covPct)}٪</div></div>
  <div class="pbar"><i style="width:${Math.min(100,covPct)}%"></i>${cur?`<em style="inset-inline-start:${Math.min(97,expPct)}%" title="المفروض لحد النهارده"></em>`:''}</div>
  <div class="hfoot"><span>${cur?'المفروض لحد النهارده '+ar(expPct)+'٪':ar(wdAll)+' يوم شغل'}</span><b class="${gap<-5?'red':gap>5?'good':''}">${!cur?(past?'الشهر خلص':'لسه بيبدأ'):gap<-5?'متأخر '+ar(-gap)+'٪':gap>5?'سابق '+ar(gap)+'٪':'ماشي صح'}</b></div>
- <div class="hfoot" style="margin-top:2px"><span>${ar(docsDone)} خلّصوا زياراتهم · ${ar(docsNone)} لسه مازرتهمش</span><span>${ar(A.length)} دكتور</span></div></section>`;
+ <div class="hfoot" style="margin-top:0"><span>${ar(docsDone)} خلّصوا زياراتهم</span><button class="lnk" data-act="notvis" data-v="${ym}" data-m="none" aria-label="اعرض الدكاترة اللي لسه محتاجين أول زيارة">${ar(docsNone)} لسه محتاجين أول زيارة ›</button><span>${ar(A.length)} دكتور</span></div></section>`;
  h+=`<section class="card cov"><div class="cl"><span>تغطية الزيارة الأولى (كل دكتور محتاج زيارة واحدة)</span><b>${ar(cov1)}٪</b></div><div class="pbar"><i style="width:${Math.min(100,cov1)}%"></i></div><div class="cl small"><span>${ar(visitedN)} من ${ar(A.length)} دكتور اتزاروا مرة على الأقل</span></div>
- <div class="cov2"><div class="cx"><b>${ar(onceN)}</b><span>اتزاروا مرة واحدة بالظبط</span></div><div class="cx"><b>${ar(twiceN)}</b><span>اتزاروا مرتين بالظبط</span></div></div>
- <div class="cl small"><span>${ar(freq2)}٪ من اللي اتزاروا زاروا مرتين بالظبط · ${ar(threeN)} زاروا ٣ مرات أو أكتر</span></div></section>`;
+ <div class="cov2"><button class="cx" data-act="notvis" data-v="${ym}" data-m="once"><b>${ar(onceN)}</b><span>اتزاروا مرة · لسه عليهم التانية</span></button><button class="cx" data-act="notvis" data-v="${ym}" data-m="done"><b>${ar(doneN)}</b><span>خلّصوا الزيارتين</span></button></div>
+ <div class="cl small"><span>${ar(freq2)}٪ من اللي اتزاروا خلّصوا الزيارتين · ${ar(threeN)} زاروا ٣ مرات أو أكتر</span></div></section>`;
  h+=`<div class="stats"><div class="stat tl"><b>${ar(todayV)}</b><span>زيارة النهارده</span></div><div class="stat"><b>${ar(todayP)}</b><span>صيدلية النهارده</span></div><div class="stat ${reqOpen?'red':''}" data-act="tab" data-v="req"><b>${ar(reqOpen)}</b><span>متابعة مفتوحة</span></div><div class="stat ${risk?'red':''}" data-act="dgo" data-v="risk"><b>${ar(risk)}</b><span>في خطر</span></div></div>`;
  h+=`<div class="kpis k3"><div class="kpi" data-act="dgo" data-v="" data-k="d"><b>${ar(A.length)}</b><span>دكتور نشط</span></div><div class="kpi" data-act="dgo" data-v="" data-k="p"><b>${ar(PA.length)}</b><span>صيدلية</span></div><div class="kpi ${perDay>0&&perDay<dpd()*0.8?'warn':''}" data-act="dayavg"><b>${ar(perDay.toFixed(1).replace('.0',''))}</b><span>دكتور في اليوم</span></div></div>`;
  h+=`<div class="wdrow" style="margin:0 0 10px">${WO.map(wd=>`<button class="chip sm" data-act="wday" data-v="${wd}" aria-pressed="${workDays().includes(wd)}">${DSH[wd]}</button>`).join('')}</div>`;
@@ -930,6 +931,25 @@ function confirmBox(msg,yes='أيوه، امسح'){return new Promise(res=>{cons
 function phoneLine(label,num,noWa){if(!num)return '';const w=noWa&&!/^(\+?20|0)1\d{9}$/.test(phoneDigits(num))?'':waNum(num);return `<div class="kv pl"><div class="k">${esc(label)}</div><div class="v big num"><bdi dir="ltr">${esc(num)}</bdi></div><div class="acts"><a class="btn sm" href="tel:${esc(phoneDigits(num))}">اتصال</a>${w.length>=10?`<a class="btn sm" href="https://wa.me/${esc(w)}" target="_blank" rel="noopener">واتساب</a>`:''}<button class="btn sm" data-act="copy" data-v="${esc(num)}">نسخ</button></div></div>`}
 const kv=(k,v)=>v?`<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`:'';
 
+function notVisitedSheet(ym,mode){
+ mode=mode||'none';
+ const A=Object.entries(S.docs).filter(([,d])=>d.active!==false);
+ const rows=A.map(([id,d])=>({id,d,n:monthVisits(id,ym).length,lv:lastVisit(id,d)}))
+  .filter(r=>mode==='none'?r.n===0:mode==='once'?r.n===1:r.n>=2);
+ rows.sort((a,b)=>(a.d.area||'').localeCompare(b.d.area||'','ar')||byName(a.d,b.d));
+ const mn=MONTHS[+ym.slice(5)-1];
+ const lbl=mode==='once'?'اتزاروا مرة · لسه عليهم التانية':mode==='done'?'خلّصوا الزيارتين':'لسه محتاجين أول زيارة';
+ const sub=mode==='none'?`دكتور من ${ar(A.length)} لسه محتاج أول زيارة في ${esc(mn)}`:mode==='once'?`دكتور من ${ar(A.length)} اتزار مرة ولسه عليه التانية في ${esc(mn)}`:`دكتور من ${ar(A.length)} خلّص الزيارتين (٢ أو أكتر) في ${esc(mn)}`;
+ let h=`<p class="hint" style="margin-top:0"><b>${ar(rows.length)}</b> ${sub}. دوس على أي واحد تفتح ملفه.</p>`;
+ if(!rows.length)h+=`<div class="card empty">مفيش حد في الحالة دي في ${esc(mn)}.</div>`;
+ else{const byA={};rows.forEach(r=>{const a=r.d.area||'بدون منطقة';(byA[a]=byA[a]||[]).push(r)});
+  const ao=areaOrder();
+  for(const a of Object.keys(byA).sort((x,y)=>(ao.indexOf(x)<0?500:ao.indexOf(x))-(ao.indexOf(y)<0?500:ao.indexOf(y)))){
+   h+=`<h2>${esc(a)} <span class="small muted">${ar(byA[a].length)}</span></h2><div class="card list" style="padding:0">`;
+   for(const r of byA[a])h+=`<div class="nvrow" data-act="det" data-k="d" data-id="${r.id}"><div class="av">${initials(r.d.name)}</div><div class="grow"><b>${esc(r.d.name)}</b><div class="small muted">${esc(r.d.spec||'')}${r.d.spec?' · ':''}${esc(a)}</div><div class="small">${r.lv?'آخر زيارة '+esc(ago(r.lv)):'<span class="tag am">مفيش زيارات متسجلة</span>'}</div></div><span class="muted">›</span></div>`;
+   h+='</div>'}}
+ openSheet(lbl+' — '+mn,h);
+}
 function detail(k,id){
  const view=()=>{const b=$('#shb');if(!b)return;const o=S[MAP[k]][id];if(!o){b.innerHTML='<p class="muted">اتمسح.</p>';return}
   b.innerHTML=k==='d'?docDetail(id,o):k==='p'?phDetail(id,o):k==='w'?whDetail(id,o):grpDetail(id,o);const t=$('.shh h2');if(t)t.textContent=o.name}
@@ -1463,6 +1483,7 @@ document.addEventListener('click',async e=>{
  case 'whimpgo':await whImport();break;
  case 'whty':S.whType=v;dirBody();break;
  case 'visit0':{openSheet('زيارة لمين؟',`<div class="f"><input id="vq" type="search" placeholder="اسم دكتور أو صيدلية…" aria-label="دوّر"></div><div class="card list" id="vl"></div>`,{mount:()=>{const f=()=>{const w=norm(val('vq'));const L=[...Object.entries(S.docs).map(([i,o])=>['d',i,o]),...Object.entries(S.ph).map(([i,o])=>['p',i,o])].filter(([,,o])=>o.active!==false&&(!w||norm(o.name+' '+(o.area||'')).includes(w))).sort((x,y)=>byName(x[2],y[2])).slice(0,50);$('#vl').innerHTML=L.map(([kk,i,o])=>`<div class="li" data-act="visit" data-k="${kk}" data-id="${i}"><div class="av ${kk==='p'?'p':''}">${initials(o.name)}</div><div class="grow"><b>${esc(o.name)}</b><div class="small muted">${kk==='p'?'صيدلية':'دكتور'} · ${esc(o.area||'')}</div></div></div>`).join('')||'<p class="muted">مفيش</p>'};f();$('#vq').oninput=f;$('#vq').focus()}})}break;
+ case 'notvis':notVisitedSheet(v||today().slice(0,7),t.dataset.m||'none');break;
  case 'det':detail(k,id);break;
  case 'edit':k==='d'?docForm(id):k==='p'?phForm(id):k==='w'?whForm(id):grpForm(id);break;
  case 'visit':visitForm(k,id);break;
@@ -1752,13 +1773,20 @@ main{padding-top:8px}
 .slot{grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);gap:6px}
 </style>
 <style id="v8">
+.hfoot .lnk{background:none;border:0;color:var(--cl);font:inherit;font-size:13.5px;font-weight:700;min-height:44px;padding:4px 2px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.hfoot .lnk:active{opacity:.55}
+.nvrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer;min-height:56px}
+.nvrow:first-child{border-top:0}
+.nvrow b{display:block;font-size:15px}
+.nvrow .small{font-size:12px}
 .cov{padding:12px 14px;margin-bottom:10px}
 .cov .cl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mut)}
 .cov .cl b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
 .cov .cl.small{font-size:12px;margin-top:2px}
 .cov .pbar{height:10px;margin:6px 0 0}
 .cov2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
-.cov .cx{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.cov .cx{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;cursor:pointer;color:var(--ink);font:inherit;min-height:56px;display:block;width:100%}
+.cov .cx:active{opacity:.6}
 .cov .cx b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
 .cov .cx span{display:block;font-size:11.5px;color:var(--mut);line-height:1.3}
 .filehid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
