@@ -1051,8 +1051,17 @@ function grpDetail(id,g){
 /* ---------- forms ---------- */
 const areaList=()=>`<datalist id="areasdl">${areaOrder().map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`;
 const micBtn=id=>`<button type="button" class="mic" data-mic="${id}" hidden>🎤 اتكلم</button>`;
+const SCTIMES=['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30','23:00'];
+let SC=null;
+function scRender(){
+ const box=$('#sc_list');if(!box||!SC)return;
+ if(!SC.slots.length){box.innerHTML='<p class="hint" style="margin:0">مفيش مواعيد مسجلة لسه.</p>';return}
+ box.innerHTML='<div class="lbl">المواعيد المسجلة</div><div class="chips">'+SC.slots.slice().sort((a,b)=>WO.indexOf(a.d)-WO.indexOf(b.d)).map(s=>`<span class="chip on" style="gap:6px">${DSH[s.d]} ${t12(s.f)}${s.t?'–'+t12(s.t):''}<button type="button" data-act="scdel" data-v="${s.d}" aria-label="امسح ${DSH[s.d]}" style="background:none;border:0;color:inherit;font-size:15px;padding:0 2px;cursor:pointer">×</button></span>`).join('')+'</div>';
+}
+function scDays(){return [...document.querySelectorAll('#sc_days .chip')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.v)}
 function docForm(id){
  const d=id?S.docs[id]:{active:true,target:DEF_TARGET};const r=d.rule||{};
+ SC={slots:(d.slots||[]).map(s=>({d:s.d,f:s.f||'',t:s.t||''}))};
  const groups=Object.entries(S.grp).sort((a,b)=>byName(a[1],b[1]));
  let h=`${areaList()}<div class="f"><label for="f_name">اسم الدكتور *</label><input id="f_name" value="${esc(d.name)}" autocomplete="off"></div>
  <div class="g2"><div class="f"><label for="f_spec">التخصص</label><input id="f_spec" value="${esc(d.spec)}" list="specdl"></div><div class="f"><label for="f_cls">الفئة</label><select id="f_cls"><option value="">—</option>${['A','B','C'].map(c=>`<option${d.cls===c?' selected':''}>${c}</option>`).join('')}</select></div></div>
@@ -1061,9 +1070,11 @@ function docForm(id){
  <div class="f"><label for="f_addr">العنوان / علامة مميزة</label><input id="f_addr" value="${esc(d.address)}"></div>
  <div class="g2"><div class="f"><label for="f_asst">اسم الأسيستنت</label><input id="f_asst" value="${esc(d.assistant)}"></div><div class="f"><label for="f_asstp">رقم الأسيستنت</label><input id="f_asstp" type="tel" dir="ltr" value="${esc(d.assistantPhone)}"></div></div>
  <div class="g2"><div class="f"><label for="f_cph">رقم العيادة</label><input id="f_cph" type="tel" dir="ltr" value="${esc(d.clinicPhone)}"></div><div class="f"><label for="f_mob">موبايل الدكتور</label><input id="f_mob" type="tel" dir="ltr" value="${esc(d.mobile)}"></div></div>
- <div class="card"><h3>مواعيد العيادة</h3><p class="hint">علّم الأيام واختار المعاد. وقت البداية لوحده كفاية.</p>`;
- for(const wd of WO){const s=pslot(d,wd)||{};h+=`<div class="slot"><label><input type="checkbox" id="sd${wd}"${pslot(d,wd)?' checked':''}>${DAYS[wd]}</label>${dtBtn('sf'+wd,s.f,'time','sm','data-tick="sd'+wd+'"')}${dtBtn('st'+wd,s.t,'time','sm','data-tick="sd'+wd+'"')}</div>`}
- h+=`<button type="button" class="btn sm" data-act="copyslot">انسخ أول معاد لكل الأيام المعلّمة</button>${d.schedTxt?`<p class="hint">من الشيت: ${esc(d.schedTxt)}</p>`:''}</div>
+ <div class="card"><h3>مواعيد العيادة</h3><p class="hint">اختار يوم أو أكتر، بعدين وقت البداية والنهاية، ودوس "طبّق". الوقت بيتطبق على كل الأيام اللي مختارها مرة واحدة.</p>
+ <div class="chips" id="sc_days">${WO.map(wd=>`<button type="button" class="chip" data-act="scday" data-v="${wd}" aria-pressed="false">${DAYS[wd]}</button>`).join('')}</div>
+ <div class="g2" style="margin-top:8px"><div class="f"><label for="sc_f">من</label><select id="sc_f">${SCTIMES.map(t=>`<option value="${t}"${t==='10:00'?' selected':''}>${t12(t)}</option>`).join('')}</select></div><div class="f"><label for="sc_t">إلى</label><select id="sc_t">${SCTIMES.map(t=>`<option value="${t}"${t==='14:00'?' selected':''}>${t12(t)}</option>`).join('')}</select></div></div>
+ <button type="button" class="btn pri" data-act="scapply" style="width:100%;margin-top:8px">طبّق على الأيام المختارة</button>
+ <div id="sc_list" style="margin-top:10px"></div>${d.schedTxt?`<p class="hint" style="margin-top:8px">من الشيت: ${esc(d.schedTxt)}</p>`:''}</div>
  <div class="card"><h3>قاعدة الزيارة</h3><p class="hint">سيبها فاضية لو بتزوره في أي يوم من أيام العيادة.</p><div class="lbl">بتزوره أيام إيه بس؟</div><div class="chips">${WO.map(wd=>`<label class="chip"><input type="checkbox" id="rd${wd}"${(r.days||[]).includes(wd)?' checked':''}>${DSH[wd]}</label>`).join('')}</div>
  <div class="lbl" style="margin-top:10px">أسابيع الشهر (فاضي = كل الأسابيع)</div><div class="chips">${['1','2','3','4','L'].map(w=>`<label class="chip"><input type="checkbox" id="rw${w}"${(r.weeks||[]).includes(w)?' checked':''}>${w==='L'?'الأسبوع الأخير':'الأسبوع '+ar(w)}</label>`).join('')}</div>
  <div class="g2" style="margin-top:10px"><div class="f"><label for="r_fn">أول كام يوم في الشهر</label><input id="r_fn" type="number" min="0" max="31" inputmode="numeric" value="${esc(r.firstN||'')}" placeholder="مثلا ٢"></div><div class="f"><label for="r_ln">آخر كام يوم في الشهر</label><input id="r_ln" type="number" min="0" max="31" inputmode="numeric" value="${esc(r.lastN||'')}" placeholder="مثلا ٢"></div></div>
@@ -1073,7 +1084,7 @@ function docForm(id){
  <div class="f"><label for="f_notes">ملاحظات ثابتة</label>${micBtn('f_notes')}<textarea id="f_notes">${esc(d.notes)}</textarea></div>
  <label class="row" style="margin-bottom:14px"><input type="checkbox" id="f_act"${d.active!==false?' checked':''}> نشط (بيظهر في الخطة)</label>
  <div class="acts"><button class="btn pri grow" data-act="savedoc" data-id="${id||''}">حفظ</button>${id?`<button class="btn dan" data-act="deldoc" data-id="${id}">مسح</button>`:`<button class="btn grow" data-act="savedoc" data-id="" data-more="1">حفظ وضيف غيره</button>`}</div>`;
- openSheet(id?'تعديل دكتور':'دكتور جديد',h,{mount:()=>{
+ openSheet(id?'تعديل دكتور':'دكتور جديد',h,{mount:()=>{scRender();
   let first=true;const phs=()=>{const a=val('f_area');const sel=first?new Set(d.pharmIds||[]):new Set(Array.from(document.querySelectorAll('#f_phs input:checked')).map(x=>x.value));first=false;
    const list=Object.entries(S.ph).filter(([pid,p])=>!a||p.area===a||sel.has(pid)).sort((x,y)=>byName(x[1],y[1]));
    $('#f_phs').innerHTML=list.length?list.map(([pid,p])=>`<label class="chip"><input type="checkbox" value="${pid}"${sel.has(pid)?' checked':''}>${esc(p.name)}</label>`).join(''):'<span class="muted small">مفيش صيدليات متسجلة في المنطقة دي.</span>'};
@@ -1097,7 +1108,7 @@ function collectLocs(){return Array.from(document.querySelectorAll('#f_locs .loc
  return clean({key:w.dataset.key,type:w.querySelector('.l_type').value,name:q('.l_name'),area:q('.l_area'),phone:q('.l_phone'),address:q('.l_addr'),notes:q('.l_notes'),slots,visit:w.querySelector('.l_visit').checked})}).filter(l=>l.name||l.area||l.slots.length)}
 async function saveDoc(id,more){
  const name=val('f_name');if(!name){toast('اكتب اسم الدكتور');$('#f_name').focus();return}
- const old=id?S.docs[id]:{};const slots=[];for(const wd of WO)if(chk('sd'+wd))slots.push(clean({d:wd,f:val('sf'+wd)||undefined,t:val('st'+wd)||undefined}));
+ const old=id?S.docs[id]:{};const slots=(SC?SC.slots:[]).map(s=>clean({d:s.d,f:s.f||undefined,t:s.t||undefined})).sort((a,b)=>WO.indexOf(a.d)-WO.indexOf(b.d));
  const rule={days:WO.filter(wd=>chk('rd'+wd)),weeks:['1','2','3','4','L'].filter(w=>chk('rw'+w))};const fn=+val('r_fn'),ln=+val('r_ln');if(fn)rule.firstN=fn;if(ln)rule.lastN=ln;
  let groupId=$('#f_grp').value,area=val('f_area');
  if(groupId==='__new'){const gn=val('f_newgrp');if(!gn){toast('اكتب اسم المجموعة');return}groupId=newId('groups');if(!await put('groups',groupId,{name:gn,area,pharmIds:[],created:today()}))return}
@@ -1483,6 +1494,11 @@ document.addEventListener('click',async e=>{
  case 'whimpgo':await whImport();break;
  case 'whty':S.whType=v;dirBody();break;
  case 'visit0':{openSheet('زيارة لمين؟',`<div class="f"><input id="vq" type="search" placeholder="اسم دكتور أو صيدلية…" aria-label="دوّر"></div><div class="card list" id="vl"></div>`,{mount:()=>{const f=()=>{const w=norm(val('vq'));const L=[...Object.entries(S.docs).map(([i,o])=>['d',i,o]),...Object.entries(S.ph).map(([i,o])=>['p',i,o])].filter(([,,o])=>o.active!==false&&(!w||norm(o.name+' '+(o.area||'')).includes(w))).sort((x,y)=>byName(x[2],y[2])).slice(0,50);$('#vl').innerHTML=L.map(([kk,i,o])=>`<div class="li" data-act="visit" data-k="${kk}" data-id="${i}"><div class="av ${kk==='p'?'p':''}">${initials(o.name)}</div><div class="grow"><b>${esc(o.name)}</b><div class="small muted">${kk==='p'?'صيدلية':'دكتور'} · ${esc(o.area||'')}</div></div></div>`).join('')||'<p class="muted">مفيش</p>'};f();$('#vq').oninput=f;$('#vq').focus()}})}break;
+ case 'scday':{const b=t;const on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',on?'false':'true');break}
+ case 'scapply':{if(!SC)break;const ds=scDays();if(!ds.length){toast('اختار يوم الأول');break}const f=val('sc_f'),to=val('sc_t');if(to<=f){toast('وقت النهاية لازم يكون بعد البداية');break}
+  for(const wd of ds){const i=SC.slots.findIndex(s=>s.d===wd);const slot={d:wd,f,t:to};if(i>=0)SC.slots[i]=slot;else SC.slots.push(slot)}
+  scRender();document.querySelectorAll('#sc_days .chip').forEach(b=>b.setAttribute('aria-pressed','false'));toast('اتضاف '+ar(ds.length)+' يوم');break}
+ case 'scdel':{if(!SC)break;SC.slots=SC.slots.filter(s=>s.d!==+v);scRender();break}
  case 'notvis':notVisitedSheet(v||today().slice(0,7),t.dataset.m||'none');break;
  case 'det':detail(k,id);break;
  case 'edit':k==='d'?docForm(id):k==='p'?phForm(id):k==='w'?whForm(id):grpForm(id);break;
