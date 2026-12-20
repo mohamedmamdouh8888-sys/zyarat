@@ -306,7 +306,7 @@ const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const dim=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
 const diffDays=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
 const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-function t12(t){if(!t)return '';let[h,m]=t.split(':').map(Number);const p=h>=12?'م':'ص';h=h%12||12;return ar(h+(m?':'+pad(m):''))+' '+p}
+function t12(t){if(!t)return '';let[h,m]=t.split(':').map(Number);if(!m){if(h===12)return '١٢ الضهر';if(h===0)return '١٢ بالليل'}const p=h>=12?'م':'ص';h=h%12||12;return ar(h+(m?':'+pad(m):''))+' '+p}
 const dLabel=s=>{const d=pd(s);return DAYS[d.getDay()]+' '+ar(d.getDate())+' '+MONTHS[d.getMonth()]};
 const dShort=s=>{const d=pd(s);return ar(d.getDate())+' '+MONTHS[d.getMonth()]};
 function ago(s){if(!s)return 'مفيش زيارات';const n=diffDays(today(),s);if(n===0)return 'النهارده';if(n===1)return 'امبارح';if(n<0)return dShort(s);return 'من '+ar(n)+' يوم'}
@@ -405,6 +405,7 @@ function indexVisits(){visBy={};for(const[id,v]of Object.entries(S.vis)){(visBy[
 function openReqs(){return Object.entries(S.req).filter(([,r])=>r.status!=='done')}
 function render(){
  indexVisits();
+ const sy=$('#sync');if(sy)sy.textContent=(S.ready&&S.ready.set)?(S.set.lastBackup?'نسخة '+ago(S.set.lastBackup):'مفيش نسخة'):'بيحمّل…';
  const od=openReqs().filter(([,r])=>r.due&&r.due<=today()).length;
  const dot=$('#reqdot');dot.hidden=!od;dot.textContent=ar(od);
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.tab?'page':'false'));
@@ -419,9 +420,8 @@ function renderToday(){
  if(S.tmode==='plan'){renderPlanner(seg);return}
  const s=S.date,wd=pd(s).getDay(),ym=s.slice(0,7),pk=picksOf(s);
  const total=Object.keys(S.docs).length;
- let h=seg+`<div class="daybar"><button class="ic" data-act="day" data-v="-1" aria-label="اليوم السابق">›</button><div class="d"><b>${esc(dLabel(s))}</b><span class="small muted">${s===today()?'النهارده':(diffDays(s,today())>0?'بعد '+ar(diffDays(s,today()))+' يوم':ago(s))}</span></div><button class="ic" data-act="day" data-v="1" aria-label="اليوم التالي">‹</button></div>
- <div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="calt">${S.calOpen?'اقفل التقويم':'التقويم'}</button>${s!==today()?'<button class="btn sm" data-act="day" data-v="0">ارجع للنهارده</button>':''}${offOf(s)?'':`<button class="btn sm" data-act="offform" data-v="${s}">إجازة؟</button>`}${dtBtn('pickd',s,'date','inline','data-on="plan"')}</div>`;
- if(S.calOpen)h+=calHTML();
+ let h=`<div class="daybar"><button class="ic" data-act="day" data-v="-1" aria-label="اليوم السابق">›</button><button class="d" data-act="calt" aria-label="التقويم"><b>${esc(dLabel(s))}</b><span class="small muted">${s===today()?'النهارده':(diffDays(s,today())>0?'بعد '+ar(diffDays(s,today()))+' يوم':ago(s))}</span></button><button class="ic" data-act="day" data-v="1" aria-label="اليوم التالي">‹</button><button class="ic pl" data-act="tmode" data-v="plan" aria-label="البلان">البلان</button></div>`;
+ if(s!==today())h+=`<div class="row" style="margin:0 0 8px"><button class="btn sm" data-act="day" data-v="0">ارجع للنهارده</button></div>`;
  if(offOf(s))h+=`<div class="card" style="border-inline-start:4px solid var(--am)"><div class="row"><b class="grow">🏖️ ${esc(offLbl(s))}</b><button class="btn sm" data-act="offform" data-v="${s}">تعديل</button></div><div class="small muted">اليوم ده مش بيتحسب في المتوسط ولا في الأيام الفاضلة.</div></div>`;
  if(!total&&!S.ready.docs&&!S.offline){h+='<div class="card empty">بيحمّل البيانات…</div>';$('#main').innerHTML=h;bindPick();return}
  if(!total){h+=`<div class="card empty"><h3>لسه مفيش دكاترة</h3><p>ابدأ باستيراد شيت الإكسل بتاعك، أو ضيف أول دكتور.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="import">استيراد من إكسل</button><button class="btn" data-act="new" data-k="d">ضيف دكتور</button></div></div>`;$('#main').innerHTML=h;bindPick();return}
@@ -439,16 +439,16 @@ function renderToday(){
  const reqs=openReqs().filter(([,r])=>r.due&&r.due<=s).length;
  const noSched=Object.values(S.docs).filter(d=>d.active!==false&&!hasAnySlots(d)&&!((d.rule||{}).days||[]).length).length;
   {const lb=S.set.lastBackup,age=lb?diffDays(today(),lb):999,sn=S.set.backupSnooze&&diffDays(today(),S.set.backupSnooze)<7;
-  if(age>=7&&!sn)h+=`<div class="card row bnr"><div class="grow"><b>${lb?'نسخة احتياطية من '+esc(ago(lb)):'لسه مفيش نسخة احتياطية'}</b><div class="small muted">ابعت نسخة لنفسك — بياناتك على الموبايل بس.</div></div><button class="btn sm pri" data-act="backup">ابعت نسخة</button><button class="btn sm" data-act="bsnooze">بعدين</button></div>`}
- if(pk)h+=`<div class="stats"><div class="stat tl"><b>${ar(shown.length)}</b><span>في البلان</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(due)}</b><span>فاضل</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
+  if(age>=7&&!sn)h+=`<div class="bstrip"><b>${lb?'نسخة من '+esc(ago(lb)):'مفيش نسخة'}</b><span class="bs">على الموبايل بس</span><button class="btn sm pri" data-act="backup">ابعت</button><button class="btn sm" data-act="bsnooze">بعدين</button></div>`}
+ if(pk)h+=`<div class="sstrip"><div class="s tl"><b>${ar(shown.length)}</b><span>في البلان</span></div><div class="s"><b>${ar(done)}</b><span>تمت</span></div><div class="s red"><b>${ar(due)}</b><span>فاضل</span></div><div class="s"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
   <p class="hint">ده البلان اللي اخترته لليوم ده${phList.length?' ('+ar(phList.length)+' صيدلية)':''}. <a href="#" data-act="planday" data-v="${s}">عدّل البلان</a></p>`;
- else h+=`<div class="stats"><div class="stat tl"><b>${ar(due)}</b><span>متاح</span></div><div class="stat"><b>${ar(done)}</b><span>تمت</span></div><div class="stat red"><b>${ar(urg)}</b><span>لازم النهارده</span></div><div class="stat"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
+ else h+=`<div class="sstrip"><div class="s tl"><b>${ar(due)}</b><span>متاح</span></div><div class="s"><b>${ar(done)}</b><span>تمت</span></div><div class="s red"><b>${ar(urg)}</b><span>لازم النهارده</span></div><div class="s"><b>${ar(reqs)}</b><span>متابعات</span></div></div>
   <p class="hint">مفيش بلان لليوم ده — دي كل الأسماء المتاحة. <a href="#" data-act="planday" data-v="${s}">اعمل بلان</a></p>`;
  const al=Object.keys(avail).sort((a,b)=>areaOrder().indexOf(a)-areaOrder().indexOf(b));
  if(pk){const pc={};shown.forEach(i=>{pc[i.area]=(pc[i.area]||0)+1});const pa=Object.keys(pc);
-  if(pa.length>1){const f=S.pkArea&&S.pkArea.d===s?S.pkArea.a:[];h+=`<div class="lbl">مناطق البلان</div><div class="chips" style="margin-bottom:12px"><button class="chip" data-act="pkarea" data-v="" aria-pressed="${!f.length}">الكل</button>${pa.sort((a,b)=>areaOrder().indexOf(a)-areaOrder().indexOf(b)).map(a=>`<button class="chip" data-act="pkarea" data-v="${esc(a)}" aria-pressed="${f.includes(a)}">${esc(a)} <span>${ar(pc[a])}</span></button>`).join('')}</div>`;
+  if(pa.length>1){const f=S.pkArea&&S.pkArea.d===s?S.pkArea.a:[];h+=`<div class="lbl">مناطق البلان</div><div class="chips x" style="margin-bottom:8px"><button class="chip" data-act="pkarea" data-v="" aria-pressed="${!f.length}">الكل</button>${pa.sort((a,b)=>areaOrder().indexOf(a)-areaOrder().indexOf(b)).map(a=>`<button class="chip" data-act="pkarea" data-v="${esc(a)}" aria-pressed="${f.includes(a)}">${esc(a)} <span>${ar(pc[a])}</span></button>`).join('')}</div>`;
    if(f.length){shown=shown.filter(i=>f.includes(i.area));phList=phList.filter(id=>f.includes(S.ph[id].area||'بدون منطقة'))}}}
- if(!pk&&al.length)h+=`<div class="lbl">مناطق اليوم</div><div class="chips" style="margin-bottom:12px">${al.map(a=>`<button class="chip" data-act="area" data-v="${esc(a)}" aria-pressed="${sel.includes(a)}">${esc(a)} <span>${ar(avail[a])}</span></button>`).join('')}</div>`;
+ if(!pk&&al.length)h+=`<div class="lbl">مناطق اليوم</div><div class="chips x" style="margin-bottom:8px">${al.map(a=>`<button class="chip" data-act="area" data-v="${esc(a)}" aria-pressed="${sel.includes(a)}">${esc(a)} <span>${ar(avail[a])}</span></button>`).join('')}</div>`;
  const groups={};
  for(const i of shown){const k=i.pl&&!i.pl.primary?'L'+i.id+i.pl.key:i.d.groupId&&S.grp[i.d.groupId]?i.d.groupId:'_'+i.id;(groups[k]=groups[k]||[]).push(i)}
  const gl=Object.entries(groups).map(([k,arr])=>{arr.sort((a,b)=>(a.f||'99').localeCompare(b.f||'99')||byName(a.d,b.d));return{k,arr,f:arr.reduce((m,i)=>i.f&&i.f<m?i.f:m,'99')}}).sort((a,b)=>a.f.localeCompare(b.f));
@@ -466,7 +466,7 @@ function renderToday(){
  }
  if(pk){const rest=phList.filter(x=>!usedPh.has(x));if(rest.length){h+=`<section class="grp"><div class="grph"><h3>صيدليات البلان</h3></div>`;for(const pid of rest)h+=phRow(pid,S.ph[pid],s,true);h+=`</section>`}
   const extra=all.filter(i=>i.st==='due'&&!pk.d.includes(i.id)).sort((a,b)=>(b.urgent-a.urgent)||(a.f||'99').localeCompare(b.f||'99'));
-  if(extra.length)h+=`<details class="card"><summary><b>متاحين كمان اليوم ده ومش في البلان (${ar(extra.length)})</b></summary><div class="list">${extra.map(i=>`<div class="li" style="cursor:default"><div class="tm small" style="width:52px;text-align:center">${i.f?t12(i.f):'—'}</div><div class="grow" data-act="det" data-k="d" data-id="${i.id}" style="cursor:pointer"><b>${esc(i.d.name)}</b> ${i.urgent?'<span class="tag red">لازم</span>':''}<div class="small muted">${esc(i.area||'')}${i.pl&&!i.pl.primary?' · 📍 '+esc(placeLabel(i.pl)):''} · ${ar(i.cnt)}/${ar(i.tg)} الشهر</div></div><button class="btn sm" data-act="pickadd" data-id="${i.id}">+ ضيف</button></div>`).join('')}</div></details>`;
+  if(extra.length)h+=`<details class="card"><summary><b>متاحين كمان اليوم ده ومش في البلان (${ar(extra.length)})</b></summary><div class="list">${extra.map(i=>`<div class="li" style="cursor:default"><div class="tm small" style="width:52px;text-align:center">${i.f?t12(i.f):'—'}</div><div class="grow" data-act="det" data-k="d" data-id="${i.id}" style="cursor:pointer"><b>${esc(i.d.name)}</b> ${i.urgent?'<span class="tag red">لازم</span>':''}<div class="small muted">${esc(i.area||'')}${i.pl&&!i.pl.primary?' · 📍 '+esc(placeLabel(i.pl)):''} · ${ar(i.cnt)} من ${ar(i.tg)} الشهر</div></div><button class="btn sm" data-act="pickadd" data-id="${i.id}">+ ضيف</button></div>`).join('')}</div></details>`;
  }else{
   const pl=Object.entries(S.ph).filter(([id,p])=>p.active!==false&&!usedPh.has(id)&&sel.includes(p.area||'بدون منطقة')).map(([id,p])=>{const lv=lastVisit(id,p),gap=lv?diffDays(s,lv):999,want=Math.round(30/(+p.target||2)),rq=openReqs().some(([,r])=>r.tid===id);return{id,p,gap,want,rq,done:(visBy[id]||[]).some(v=>v.date===s)}}).filter(x=>x.done||x.rq||x.gap>=x.want).sort((a,b)=>b.gap-a.gap);
    if(pl.length)h+=`<section class="grp">${phFold('area',pl.map(x=>x.id),s,false,'صيدليات في نفس المناطق محتاجة زيارة',true)}</section>`;
@@ -481,7 +481,7 @@ function bindPick(){const p=$('#pickd');if(p)p.onchange=e=>{if(e.target.value){S
 function docRow(i,s){
  const d=i.d,rq=openReqs().filter(([,r])=>r.tid===i.id).length,lv=lastVisit(i.id,d);
  const tags=[];if(i.urgent)tags.push('<span class="tag red">لازم النهارده</span>');if(i.forced&&!i.planned)tags.push('<span class="tag am">مضاف يدوي</span>');if(rq)tags.push(`<span class="tag am">${ar(rq)} طلب مفتوح</span>`);if(d.cls)tags.push(`<span class="tag gr">${esc(d.cls)}</span>`);if(i.pl&&!i.pl.primary)tags.unshift(`<span class="tag">📍 ${esc(placeLabel(i.pl))}</span>`);
- return `<div class="it ${i.st==='done'?'done':''}"><div class="tm">${i.f?t12(i.f):'—'}</div><div class="nm" data-act="det" data-k="d" data-id="${i.id}"><b>${esc(d.name)} ${tags.join(' ')}</b><span class="small">${[d.spec,d.assistant?'أ/ '+d.assistant:''].filter(Boolean).map(esc).join(' · ')}${d.spec||d.assistant?' · ':''}${ar(i.cnt)}/${ar(i.tg)} · ${esc(ago(lv))}</span></div>${i.st==='done'?'':`<button class="xb" data-act="${i.planned?'unpick':'skip'}" data-k="d" data-id="${i.id}" aria-label="شيله من اليوم ده" title="شيله من اليوم ده">✕</button>`}<button class="ok" data-act="visit" data-k="d" data-id="${i.id}" aria-label="سجل زيارة">✓</button></div>`}
+ return `<div class="it ${i.st==='done'?'done':''}"><div class="tm">${i.f?t12(i.f):'—'}</div><div class="nm" data-act="det" data-k="d" data-id="${i.id}"><b>${esc(d.name)} ${tags.join(' ')}</b><span class="small">${[d.spec,d.assistant?'أ/ '+d.assistant:''].filter(Boolean).map(esc).join(' · ')}${d.spec||d.assistant?' · ':''}${ar(i.cnt)} من ${ar(i.tg)} · ${esc(ago(lv))}</span></div>${i.st==='done'?'':`<button class="xb" data-act="${i.planned?'unpick':'skip'}" data-k="d" data-id="${i.id}" aria-label="شيله من اليوم ده" title="شيله من اليوم ده">✕</button>`}<button class="ok" data-act="visit" data-k="d" data-id="${i.id}" aria-label="سجل زيارة">✓</button></div>`}
 function phFold(key,ids,s,planned,label,big){const dn=ids.filter(id=>(visBy[id]||[]).some(v=>v.date===s)).length,op=!!(S.phOpen||{})[key];
  return `<details class="phx${big?' big':''}" data-fold="${esc(key)}"${op?' open':''}><summary><span class="grow">🏪 ${esc(label)} <b>${ar(ids.length)}</b></span>${dn?`<span class="tag">✓ ${ar(dn)}</span>`:''}<span class="chev">▾</span></summary>${ids.map(id=>phRow(id,S.ph[id],s,planned)).join('')}</details>`}
 function phRow(id,p,s,planned){
@@ -554,7 +554,7 @@ function renderPlanner(seg){
  <div class="g2"><div class="f"><label for="pl_dpd">دكاترة في اليوم</label><input type="number" id="pl_dpd" min="1" max="40" inputmode="numeric" value="${dpd()}"></div><div class="f"><label for="pl_ppd">صيدليات في اليوم</label><input type="number" id="pl_ppd" min="0" max="20" inputmode="numeric" value="${ppd()}"></div></div>
  <div class="lbl">أيام الشغل</div><div class="chips">${WO.map(wd=>`<button class="chip" data-act="wday" data-v="${wd}" aria-pressed="${wds.includes(wd)}">${DSH[wd]}</button>`).join('')}</div>
  <div class="acts" style="margin-top:14px"><button class="btn pri grow" data-act="autoplan" data-v="fill">✨ اقترح بلان للأيام الفاضية</button><button class="btn grow" data-act="autoplan" data-v="all">اعمل البلان من جديد</button></div>
- <div class="acts" style="margin-top:8px"><button class="btn grow" data-act="planx">📊 تصدير البلان إكسل</button><button class="btn dan" data-act="planclr">امسح البلان</button></div></div>
+ <details class="more" style="margin-top:8px"><summary>خيارات تانية</summary><div class="acts" style="margin-top:8px"><button class="btn grow" data-act="planx">تصدير البلان إكسل</button><button class="btn dan" data-act="planclr">امسح البلان</button></div></details></div>
  <div class="stats"><div class="stat tl"><b>${ar(pdTot)}</b><span>زيارة دكتور</span></div><div class="stat"><b>${ar(uniq.size)}<small style="font-size:13px"> / ${ar(activeN)}</small></b><span>دكتور مغطّى</span></div><div class="stat"><b>${ar(ppTot)}</b><span>زيارة صيدلية</span></div><div class="stat red"><b>${ar(short)}</b><span>ناقصهم زيارات ${MONTHS[+ym.slice(5)-1]}</span></div></div>
  <p class="hint">${esc(dShort(P.start))} ← ${esc(dShort(end))}. اختار مناطق كل يوم من الأزرار اللي تحته، وبعدين دوس "اقترح" فيملا كل يوم من مناطقه. ودوس على أي يوم تعدّل الناس بإيدك.${doneTot?' اتزار منهم لحد دلوقتي '+ar(doneTot)+'.':''}</p>`;
  for(const s of days){const p=picksOf(s),wd=pd(s).getDay(),work=isWork(s),nd=p?(p.d||[]).length:0,np=p?(p.p||[]).length:0;
@@ -594,17 +594,17 @@ function planDayForm(s){
    for(const g of Object.keys(byA[a]).sort((x,y)=>(x?0:1)-(y?0:1))){const rows=byA[a][g].sort((x,y)=>(st.d.has(y[0])-st.d.has(x[0]))||((slotOf(x[1],wd)||{}).f||'99').localeCompare((slotOf(y[1],wd)||{}).f||'99')||byName(x[1],y[1]));
     if(g)h+=`<div class="row" style="padding:8px 4px 2px"><b class="grow small" style="color:var(--tl)">${esc(S.grp[g].name)}</b><button class="btn sm" data-act="pdgrp" data-v="${g}">اختار المجموعة</button></div>`;
     for(const[id,d]of rows){const P_=plOn(d),sl=pslotOn(P_,wd)||slotOf(d,wd),c=monthLoad(id,ym,excl)+(st.d.has(id)?1:0),tg=target(d),lv=lastVisit(id,d),ok=ruleOk(d,s);
-     h+=`<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="d" value="${id}"${st.d.has(id)?' checked':''}><div class="tm small" style="width:52px;text-align:center;font-weight:700">${sl&&sl.f?t12(sl.f):'—'}</div><div class="grow"><b>${esc(d.name)}</b> ${d.cls?`<span class="tag gr">${esc(d.cls)}</span>`:''}${!ok?' <span class="tag am">مش فاتح اليوم ده</span>':''}${!P_.primary?' <span class="tag">📍 '+esc(placeLabel(P_))+'</span>':''}<div class="small muted">${esc(d.spec||'')}${d.spec?' · ':''}${c>tg?'<span class="tag red">':''}${ar(c)}/${ar(tg)} الشهر${c>tg?'</span>':''} · ${esc(ago(lv))}</div></div></label>`}}
+     h+=`<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="d" value="${id}"${st.d.has(id)?' checked':''}><div class="tm small" style="width:52px;text-align:center;font-weight:700">${sl&&sl.f?t12(sl.f):'—'}</div><div class="grow"><b>${esc(d.name)}</b> ${d.cls?`<span class="tag gr">${esc(d.cls)}</span>`:''}${!ok?' <span class="tag am">مش فاتح اليوم ده</span>':''}${!P_.primary?' <span class="tag">📍 '+esc(placeLabel(P_))+'</span>':''}<div class="small muted">${esc(d.spec||'')}${d.spec?' · ':''}${c>tg?'<span class="tag red">':''}${ar(c)} من ${ar(tg)} الشهر${c>tg?'</span>':''} · ${esc(ago(lv))}</div></div></label>`}}
    h+='</div>'}
   if(!vis.length)h+=`<div class="card empty">مفيش دكاترة متاحين${st.area.length?' في المناطق دي':''} اليوم ده. جرّب "اعرض كل الدكاترة".</div>`;
   const phs=Object.entries(S.ph).filter(([id,p])=>(st.p.has(id)||p.active!==false)&&(!st.area.length||st.area.includes(p.area||'بدون منطقة'))).sort((a,b)=>byName(a[1],b[1]));
-  if(phs.length)h+=`<h2>الصيدليات</h2><div class="card list" style="padding:0 10px">${phs.map(([id,p])=>{const c=monthLoad(id,ym,excl)+(st.p.has(id)?1:0);return `<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="p" value="${id}"${st.p.has(id)?' checked':''}><div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.area||'')} · ${ar(c)}/${ar(+p.target||2)} الشهر · ${esc(ago(lastVisit(id,p)))}</div></div></label>`}).join('')}</div>`;
+  if(phs.length)h+=`<h2>الصيدليات</h2><div class="card list" style="padding:0 10px">${phs.map(([id,p])=>{const c=monthLoad(id,ym,excl)+(st.p.has(id)?1:0);return `<label class="li" style="cursor:pointer"><input type="checkbox" data-pd="p" value="${id}"${st.p.has(id)?' checked':''}><div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.area||'')} · ${ar(c)} من ${ar(+p.target||2)} الشهر · ${esc(ago(lastVisit(id,p)))}</div></div></label>`}).join('')}</div>`;
   $('#pd_list').innerHTML=h;bar()};
  openSheet('بلان '+dLabel(s),`<div id="pdbar" class="bulk" style="top:64px"></div>
   ${offOf(s)?`<div class="card" style="background:var(--card2);margin-bottom:8px">🏖️ اليوم ده متسجل <b>${esc(offLbl(s))}</b>. <a href="#" data-act="offform" data-v="${s}">غيّر</a></div>`:`<button class="btn sm" data-act="offform" data-v="${s}" style="margin-bottom:8px">🏖️ اليوم ده إجازة؟</button>`}
   <label class="row small" style="margin-bottom:8px"><input type="checkbox" id="pd_all"> اعرض كل الدكاترة (حتى اللي مش فاتحين اليوم ده)</label>
   <div class="chips" id="pd_areas" style="margin-bottom:8px"></div><button class="btn pri" data-act="pdsug" style="width:100%;margin-bottom:6px">✨ اقترح من المناطق المختارة</button><p class="hint" style="margin-top:0">بيعلّم على لحد ${ar(dpd())} دكتور و${ar(ppd())} صيدلية من المناطق اللي اخترتها، والباقيين بيفضلوا تحتهم من غير علامة.</p><div id="pd_list"></div>
-  <div class="acts" style="margin-top:12px"><button class="btn pri grow" data-act="pdsave">حفظ البلان</button>${picksOf(s)?'<button class="btn dan" data-act="pdclear">فضّي اليوم ده</button>':''}</div>`,
+  <div class="acts sfoot" style="margin-top:12px"><button class="btn pri grow" data-act="pdsave">حفظ البلان</button>${picksOf(s)?'<button class="btn dan" data-act="pdclear">فضّي اليوم ده</button>':''}</div>`,
   {pd:st,pdList:list,mount:()=>{list();$('#pd_all').onchange=e=>{st.all=e.target.checked;list()}}})}
 function sortByTime(ids,s){const wd=pd(s).getDay();return ids.slice().sort((a,b)=>(((S.docs[a]&&slotOf(S.docs[a],wd))||{}).f||'99').localeCompare(((S.docs[b]&&slotOf(S.docs[b],wd))||{}).f||'99'))}
 const gname=id=>id&&S.grp[id]?S.grp[id].name:'';
@@ -670,10 +670,10 @@ function renderDir(){
  if(!$('#dirq')){
   $('#main').innerHTML=`<div class="srch"><input id="dirq" type="search" enterkeyhint="search" placeholder="دوّر باسم، رقم، منطقة…" value="${esc(S.q)}" aria-label="بحث"></div>
   <div class="chips dirchips" id="dirseg"><button class="chip" data-act="dirk" data-v="d">دكاترة</button><button class="chip" data-act="dirk" data-v="p">صيدليات</button><button class="chip" data-act="dirk" data-v="g">مجموعات</button><button class="chip" data-act="dirk" data-v="w">مخازن</button><button class="chip fx" id="dirfxb" data-act="dirtoggle">فلتر</button></div>
-  <div id="dirfx" hidden><div class="dirfx"><div class="seg" id="dirmode"><button data-act="dirm" data-v="0">عرض</button><button data-act="dirm" data-v="1">الماستر ليست</button></div>
+  <div id="dirfx" hidden><div class="dirfx"><div class="seg" id="dirmode"><button data-act="dirm" data-v="0">عرض</button><button data-act="dirm" data-v="1">القائمة الكاملة</button></div>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><select id="dira" class="grow" aria-label="المنطقة"></select><select id="dirf" class="grow" aria-label="فلتر"><option value="">الكل</option><option value="nos">ناقصهم مواعيد</option><option value="noa">ناقصهم أسيستنت</option><option value="nop">ناقصهم رقم</option><option value="nog">مش في مجموعة</option><option value="old">مازرتهمش من ٣٠ يوم</option><option value="off">متوقفين</option></select><select id="dirst" class="grow" aria-label="الحالة"><option value="">كل الحالات</option><option value="on">النشطين بس</option><option value="off">المتوقفين بس</option></select></div></div></div>
-  <div class="dirbar"><span class="hint grow" id="dircount"></span><button class="btn sm" data-act="tgform" data-k="d" id="dirtg">الزيارات</button></div>
-  <div id="dirbody"></div><div id="dirbody"></div>`;
+  <div class="dirbar" id="dircntbar" hidden><span class="hint grow" id="dircount"></span></div>
+  <div id="dirbody"></div>`;
   $('#dirq').oninput=e=>{S.q=e.target.value;dirBody()};
   $('#dira').onchange=e=>{S.dirArea=e.target.value;dirBody()};
   $('#dirf').onchange=e=>{S.dirFilter=e.target.value;dirBody()};
@@ -682,7 +682,7 @@ function renderDir(){
  const a=$('#dira');a.innerHTML=`<option value="">كل المناطق</option>`+areaOrder().map(x=>`<option${x===S.dirArea?' selected':''}>${esc(x)}</option>`).join('');
  {const df=$('#dirf');[...df.querySelectorAll('option[data-x]')].forEach(o=>o.remove());if(S.dirFilter&&![...df.options].some(o=>o.value===S.dirFilter)){const o=document.createElement('option');o.value=S.dirFilter;o.dataset.x='1';const f=S.dirFilter;o.textContent='⭐ '+flName(f);df.appendChild(o)}}
  $('#dirf').value=S.dirFilter;$('#dirf').hidden=S.dirKind!=='d'||S.master;$('#dirst').value=S.mStatus;$('#dirst').hidden=!S.master||S.dirKind==='g';
- $('#ttl').textContent=S.master?'الماستر ليست':'الدليل';
+ $('#ttl').textContent=S.master?'القائمة الكاملة':'الدليل';
  document.querySelectorAll('#dirmode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===S.master));
  document.querySelectorAll('#dirseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.dirKind));
  dirBody()}
@@ -717,7 +717,8 @@ function dirBody(){
   h+=`</div>`}
  $('#dirbody').innerHTML=h;
  const cnt=$('#dircount');if(cnt)cnt.textContent=`${ar(list.length)} ${KN[k]}${ar_?' · '+ar_:''}${f?' · '+flName(f):''}`;
- const fb=$('#dirfxb');if(fb)fb.classList.toggle('on',!!(ar_||f||S.mStatus||S.master))}
+ const cb=$('#dircntbar');if(cb)cb.hidden=!(q||ar_||f||S.mStatus);
+ const fb=$('#dirfxb');if(fb){const nf=(ar_?1:0)+(f?1:0)+(S.mStatus?1:0)+(S.master?1:0);fb.classList.toggle('on',!!nf);fb.textContent=nf?'فلتر ('+ar(nf)+')':'فلتر'}}
 
 const COL={d:'doctors',p:'pharmacies',g:'groups',w:'warehouses'},MAP={d:'docs',p:'ph',g:'grp',w:'wh'},KN={d:'دكتور',p:'صيدلية',g:'مجموعة',w:'مخزن'};
 function masterBody(){
@@ -788,6 +789,9 @@ function renderDash(){
  const byDoc={};VD.forEach(v=>{byDoc[v.tid]=(byDoc[v.tid]||0)+1});
  const covered=A.reduce((x,[id,d])=>x+Math.min(byDoc[id]||0,target(d)),0);
  const covPct=tgSum?Math.round(covered/tgSum*100):0;
+ const byDocN=id=>byDoc[id]||0;
+ const visitedN=A.filter(([id])=>byDocN(id)>0).length, onceN=A.filter(([id])=>byDocN(id)===1).length, twiceN=A.filter(([id])=>byDocN(id)===2).length, threeN=A.filter(([id])=>byDocN(id)>=3).length;
+ const cov1=A.length?Math.round(visitedN/A.length*100):0, freq2=visitedN?Math.round(twiceN/visitedN*100):0;
  const wdAll=workdaysIn(ym),wdDone=cur?workdaysIn(ym,today()):past?wdAll:0,offs=offIn(ym);
  const expPct=wdAll?Math.round(wdDone/wdAll*100):0;
  const cut=cur?(VD.some(v=>v.date===today())?today():addDays(today(),-1)):past?ym+'-31':'';
@@ -804,18 +808,24 @@ function renderDash(){
  let h=`<div class="daybar"><button class="ic" data-act="dmon" data-v="-1" aria-label="الشهر اللي فات">›</button><div class="d"><b>${MONTHS[mo-1]} ${ar(y)}</b><span class="small muted">${cur?'الشهر الحالي · فات '+ar(wdDone)+' من '+ar(wdAll)+' يوم شغل':past?'شهر خلص · '+ar(wdAll)+' يوم شغل':'شهر جاي · '+ar(wdAll)+' يوم شغل'}${offs.length?' · '+ar(offs.length)+' إجازة':''}</span></div><button class="ic" data-act="dmon" data-v="1" aria-label="الشهر الجاي">‹</button></div>`;
  h+=`<section class="card hero2"><div class="lbl">زيارات الدكاترة الشهر ده</div><div class="hrow2"><div class="hbig">${ar(covered)}<span class="hsub"> من ${ar(tgSum)} زيارة</span></div><div class="hpct">${ar(covPct)}٪</div></div>
  <div class="pbar"><i style="width:${Math.min(100,covPct)}%"></i>${cur?`<em style="inset-inline-start:${Math.min(97,expPct)}%" title="المفروض لحد النهارده"></em>`:''}</div>
- <div class="hfoot"><span>${cur?'المفروض لحد النهارده '+ar(expPct)+'٪':ar(wdAll)+' يوم شغل'}</span><b class="${gap<-5?'red':gap>5?'good':''}">${!cur?(past?'الشهر خلص':'لسه بيبدأ'):gap<-5?'متأخر '+ar(-gap)+'٪':gap>5?'سابق '+ar(gap)+'٪':'ماشي صح'}</b></div></section>`;
+ <div class="hfoot"><span>${cur?'المفروض لحد النهارده '+ar(expPct)+'٪':ar(wdAll)+' يوم شغل'}</span><b class="${gap<-5?'red':gap>5?'good':''}">${!cur?(past?'الشهر خلص':'لسه بيبدأ'):gap<-5?'متأخر '+ar(-gap)+'٪':gap>5?'سابق '+ar(gap)+'٪':'ماشي صح'}</b></div>
+ <div class="hfoot" style="margin-top:2px"><span>${ar(docsDone)} خلّصوا زياراتهم · ${ar(docsNone)} لسه مازرتهمش</span><span>${ar(A.length)} دكتور</span></div></section>`;
+ h+=`<section class="card cov"><div class="cl"><span>تغطية الزيارة الأولى (كل دكتور محتاج زيارة واحدة)</span><b>${ar(cov1)}٪</b></div><div class="pbar"><i style="width:${Math.min(100,cov1)}%"></i></div><div class="cl small"><span>${ar(visitedN)} من ${ar(A.length)} دكتور اتزاروا مرة على الأقل</span></div>
+ <div class="cov2"><div class="cx"><b>${ar(onceN)}</b><span>اتزاروا مرة واحدة بالظبط</span></div><div class="cx"><b>${ar(twiceN)}</b><span>اتزاروا مرتين بالظبط</span></div></div>
+ <div class="cl small"><span>${ar(freq2)}٪ من اللي اتزاروا زاروا مرتين بالظبط · ${ar(threeN)} زاروا ٣ مرات أو أكتر</span></div></section>`;
  h+=`<div class="stats"><div class="stat tl"><b>${ar(todayV)}</b><span>زيارة النهارده</span></div><div class="stat"><b>${ar(todayP)}</b><span>صيدلية النهارده</span></div><div class="stat ${reqOpen?'red':''}" data-act="tab" data-v="req"><b>${ar(reqOpen)}</b><span>متابعة مفتوحة</span></div><div class="stat ${risk?'red':''}" data-act="dgo" data-v="risk"><b>${ar(risk)}</b><span>في خطر</span></div></div>`;
- h+=`<div class="kpis k3"><div class="kpi" data-act="dgo" data-v="" data-k="d"><b>${ar(A.length)}</b><span>دكتور نشط</span></div><div class="kpi" data-act="dgo" data-v="" data-k="p"><b>${ar(PA.length)}</b><span>صيدلية</span></div><div class="kpi ${perDay&&perDay<dpd()*0.8?'warn':''}" data-act="dayavg"><b>${ar(perDay.toFixed(1).replace('.0',''))}</b><span>دكتور في اليوم</span></div></div>`;
- h+=`<div class="row small muted" style="gap:6px;margin:0 0 10px;justify-content:center"><span>أيام شغلك:</span><div class="chips" style="gap:4px">${WO.map(wd=>`<button class="chip sm" data-act="wday" data-v="${wd}" aria-pressed="${workDays().includes(wd)}">${DSH[wd]}</button>`).join('')}</div></div>`;
+ h+=`<div class="kpis k3"><div class="kpi" data-act="dgo" data-v="" data-k="d"><b>${ar(A.length)}</b><span>دكتور نشط</span></div><div class="kpi" data-act="dgo" data-v="" data-k="p"><b>${ar(PA.length)}</b><span>صيدلية</span></div><div class="kpi ${perDay>0&&perDay<dpd()*0.8?'warn':''}" data-act="dayavg"><b>${ar(perDay.toFixed(1).replace('.0',''))}</b><span>دكتور في اليوم</span></div></div>`;
+ h+=`<div class="wdrow" style="margin:0 0 10px">${WO.map(wd=>`<button class="chip sm" data-act="wday" data-v="${wd}" aria-pressed="${workDays().includes(wd)}">${DSH[wd]}</button>`).join('')}</div>`;
  const fold=(t,sum,body)=>`<details class="fold"><summary><b>${t}</b><span class="small muted">${sum}</span><span class="chev">▾</span></summary><div class="fbody">${body}</div></details>`;
  const areas=areaOrder();const at=areas.map(a=>{const ds=A.filter(([,d])=>(d.area||'')===a);const tg=ds.reduce((x,[,d])=>x+target(d),0),cv=ds.reduce((x,[id,d])=>x+Math.min(byDoc[id]||0,target(d)),0);return{a,n:ds.length,p:PA.filter(([,p])=>p.area===a).length,g:Object.values(S.grp).filter(g=>g.area===a).length,tg,cv,pct:tg?Math.round(cv/tg*100):0}}).filter(x=>x.n||x.p);
- h+=fold('المناطق',`${ar(at.length)} منطقة`,at.length?`<div class="scroll"><table class="dt"><thead><tr><th>المنطقة</th><th>دكاترة</th><th>صيدليات</th><th>تغطية</th></tr></thead><tbody>${at.map(x=>`<tr data-act="darea" data-v="${esc(x.a)}"><td><b>${esc(x.a)}</b>${regionOf(x.a)?`<div class="small muted">${esc(regionOf(x.a))}</div>`:''}</td><td>${ar(x.n)}</td><td>${ar(x.p)}</td><td><div class="mini"><i style="width:${Math.min(100,x.pct)}%"></i></div><span class="small">${ar(x.pct)}٪ · ${ar(x.cv)}/${ar(x.tg)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">مفيش مناطق.</p>');
+ h+=fold('المناطق',`${ar(at.length)} منطقة`,at.length?`<div class="scroll"><table class="dt"><thead><tr><th>المنطقة</th><th>دكاترة</th><th>صيدليات</th><th>تغطية</th></tr></thead><tbody>${at.map(x=>`<tr data-act="darea" data-v="${esc(x.a)}"><td><b>${esc(x.a)}</b>${regionOf(x.a)?`<div class="small muted">${esc(regionOf(x.a))}</div>`:''}</td><td>${ar(x.n)}</td><td>${ar(x.p)}</td><td><div class="mini"><i style="width:${Math.min(100,x.pct)}%"></i></div><span class="small">${ar(x.pct)}٪ · ${ar(x.cv)} من ${ar(x.tg)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">مفيش مناطق.</p>');
  const wk=[];let st=today();while(pd(st).getDay()!==6)st=addDays(st,-1);for(let i=7;i>=0;i--){const a=addDays(st,-7*i),b=addDays(a,6);const vs=Object.values(S.vis).filter(v=>v.date>=a&&v.date<=b);let wn=0;for(let j=0;j<7;j++)if(isWork(addDays(a,j)))wn++;const np=vs.filter(v=>v.kind==='p').length;wk.push({l:'أسبوع '+dShort(a),v:vs.filter(v=>v.kind==='d').length,s:'من '+ar(wn*dpd())+(wn<workDays().length?' 🏖️':'')+(np?' · +'+ar(np)+' ص':'')})}
  const wkLast=wk[wk.length-1]?wk[wk.length-1].v:0;
  h+=fold('آخر ٨ أسابيع',`${ar(wkLast)} زيارة الأسبوع ده`,`<p class="hint" style="margin-top:0">"من" = هدف الأسبوع (${ar(dpd())} × أيام الشغل بعد ما نشيل الإجازات، و🏖️ يعني الأسبوع فيه إجازة). "ص" = زيارات صيدليات.</p>${bars(wk)}`);
+ const avD=[1,2,3,4].map(n=>({l:n===4?'٤ مرات أو أكتر':n===1?'مرة واحدة':n===2?'مرتين':'٣ مرات',v:A.filter(([id])=>n===4?(byDoc[id]||0)>=4:(byDoc[id]||0)===n).length}));
+ h+=fold('اتزاروا الشهر ده',`${ar(visitedN)} من ${ar(A.length)} دكتور`,`<div class="kpis k3"><div class="kpi"><b>${ar(visitedN)}</b><span>اتزاروا</span><i>من ${ar(A.length)}</i></div><div class="kpi"><b>${ar(onceN)}</b><span>مرة واحدة</span></div><div class="kpi"><b>${ar(twiceN)}</b><span>مرتين أو أكتر</span></div></div><div class="lbl" style="margin-top:10px">عدد الزيارات لكل دكتور</div>${bars(avD)}`);
  const fq=[1,2,3,4].map(n=>({l:n===4?'٤ مرات أو أكتر':n===1?'مرة واحدة':n===2?'مرتين':'٣ مرات',v:A.filter(([,d])=>n===4?target(d)>=4:target(d)===n).length,f:'tg'+n}));
- h+=fold('مرات الزيارة في الشهر',`${ar(tgSum)} زيارة مطلوبة`,`<p class="hint" style="margin-top:0">${ar(tgSum)} زيارة على ${ar(wdAll)} يوم شغل ≈ ${ar(Math.round(tgSum/Math.max(1,wdAll)))} دكتور في اليوم.</p>${bars(fq)}<div class="row" style="margin-top:10px"><button class="btn sm" data-act="tgform" data-k="d">عدّل الأرقام</button></div>`);
+ h+=fold('الهدف الشهري',`${ar(tgSum)} زيارة مطلوبة`,`<p class="hint" style="margin-top:0">ده <b>الهدف</b> اللي حددته لكل دكتور، مش اللي حصل. ${ar(tgSum)} زيارة على ${ar(wdAll)} يوم شغل ≈ ${ar(Math.round(tgSum/Math.max(1,wdAll)))} دكتور في اليوم.</p>${bars(fq)}<div class="row" style="margin-top:10px"><button class="btn sm" data-act="tgform" data-k="d">عدّل الأرقام</button></div>`);
  const openDays=WO.filter(w=>workDays().includes(w)||A.some(([,d])=>(d.slots||[]).some(s=>s.d===w)));
  h+=fold('العيادات حسب اليوم',`${ar(openDays.length)} يوم`,`<p class="hint" style="margin-top:0">عدد الدكاترة اللي عيادتهم فاتحة في كل يوم، عشان تعرف الأيام المليانة والفاضية.</p>${bars(openDays.map(w=>({l:DAYS[w],v:A.filter(([,d])=>(d.slots||[]).some(s=>s.d===w)).length,f:'wd:'+w})))}`);
  const phV=new Set(VP.map(v=>v.tid)),agg={};VP.forEach(v=>(v.items||[]).forEach(i=>{if(i.p)agg[i.p]=(agg[i.p]||0)+(+String(i.q).replace(/[٠-٩]/g,c=>AD.indexOf(c))||0)}));
@@ -843,7 +853,7 @@ function renderReq(){
  if(!show.length)h+=`<div class="card empty"><p style="margin:0 0 10px">${S.reqShow==='open'?'مفيش طلبات مستنية رد.':'لسه مفيش حاجة خلصت.'}</p><button class="btn pri" data-act="newreq">+ طلب أو تذكير</button></div>`;
  else{h+='<div class="card list">';const t=today();
   for(const{id,r}of show){const late=r.status!=='done'&&r.due&&r.due<t,now=r.status!=='done'&&r.due===t;
-   h+=`<div class="li" style="cursor:default"><div class="av ${r.kind==='p'?'p':''}">${r.kind==='p'?'ص':'د'}</div><div class="grow"><a href="#" data-act="det" data-k="${r.kind}" data-id="${esc(r.tid)}"><b>${esc(nameOf(r.kind,r.tid))}</b></a><div>${esc(r.text)}</div><div class="small muted">${r.due?(late?'<span class="tag red">متأخر — '+esc(dShort(r.due))+'</span>':now?'<span class="tag am">النهارده</span>':'ميعاده '+esc(dShort(r.due))):'من غير ميعاد'} · اتسجل ${esc(dShort(r.created||today()))}${r.status==='done'?' · خلص '+esc(dShort(r.doneAt||today())):''}</div></div><div class="acts">${r.status==='done'?`<button class="btn sm" data-act="reqopen" data-id="${id}">رجّعه</button>`:`<button class="btn sm pri" data-act="reqdone" data-id="${id}">تم ✓</button><button class="btn sm" data-act="reqsnz" data-id="${id}">أجّل ٣ أيام</button>`}<button class="btn sm" data-act="reqedit" data-id="${id}" aria-label="تعديل">✎</button></div></div>`}
+   h+=`<div class="li" style="cursor:default"><div class="av ${r.kind==='p'?'p':''}">${r.kind==='p'?'ص':'د'}</div><div class="grow"><a href="#" data-act="det" data-k="${r.kind}" data-id="${esc(r.tid)}"><b>${esc(nameOf(r.kind,r.tid))}</b></a><div>${esc(r.text)}</div><div class="small muted">${r.due?(late?'<span class="tag red">متأخر — '+esc(dShort(r.due))+'</span>':now?'<span class="tag am">النهارده</span>':'ميعاده '+esc(dShort(r.due))):'من غير ميعاد'} · اتسجل ${esc(dShort(r.created||today()))}${r.status==='done'?' · خلص '+esc(dShort(r.doneAt||today())):''}</div></div><div class="acts">${r.status==='done'?`<button class="btn sm" data-act="reqopen" data-id="${id}">رجّعه</button>`:`<button class="btn pri" data-act="reqdone" data-id="${id}">تم ✓</button><button class="btn sm" data-act="reqsnz" data-id="${id}">أجّل ٣ أيام</button>`}<button class="btn sm" data-act="reqedit" data-id="${id}">عدّل</button></div></div>`}
   h+='</div>'}
  h+=`<button class="btn" data-act="newreq">+ طلب أو تذكير جديد</button>`;
  $('#main').innerHTML=h}
@@ -856,7 +866,7 @@ function renderLog(){
  if(!vs.length)h+=`<div class="card empty"><p style="margin:0 0 10px">لسه مفيش زيارات متسجلة.</p><button class="btn pri" data-act="tab" data-v="today">روح للخطة وسجّل ✓</button></div>`;
  let cur='';
  for(const v of vs){if(v.date!==cur){if(cur)h+='</div>';cur=v.date;h+=`<h2>${esc(dLabel(v.date))}</h2><div class="card list">`}
-  h+=`<div class="li" data-act="visedit" data-id="${v.id}"><div class="av ${v.kind==='p'?'p':''}">${v.kind==='p'?'ص':'د'}</div><div class="grow"><b>${esc(nameOf(v.kind,v.tid))}</b> <span class="small muted">${v.time?t12(v.time):''}</span>${v.note?`<div class="small">${esc(v.note)}</div>`:''}${(v.items||[]).length?`<div class="small muted">أوردر: ${v.items.map(i=>esc(i.p)+' ×'+ar(i.q||0)).join('، ')}</div>`:''}</div></div>`}
+  h+=`<div class="li lg" data-act="visedit" data-id="${v.id}"><div class="av ${v.kind==='p'?'p':''}">${v.kind==='p'?'ص':'د'}</div><div class="grow"><b>${esc(nameOf(v.kind,v.tid))}</b>${v.time?` <span class="tchip">${t12(v.time)}</span>`:''}${v.note?`<div class="small">${esc(v.note)}</div>`:''}${(v.items||[]).length?`<div class="small muted">أوردر: ${v.items.map(i=>'<bdi>'+esc(i.p)+'</bdi> ×'+ar(i.q||0)).join('، ')}</div>`:''}</div></div>`}
  if(cur)h+='</div>';
  $('#main').innerHTML=h}
 
@@ -1131,10 +1141,10 @@ function visitForm(k,tid,vid){
  const last=(visBy[tid]||[]).find(x=>x.id!==vid);
  let h=`${prodDl}<p class="hint" style="margin-top:0">${k==='d'&&o.assistant?'الأسيستنت: <b>'+esc(o.assistant)+'</b> · ':''}${last?'آخر زيارة '+esc(ago(last.date))+(last.note?': '+esc(last.note):''):'أول زيارة'}</p>
  <div class="g2"><div class="f"><label>اليوم</label>${dtBtn('v_date',v.date,'date')}</div><div class="f"><label>الساعة</label>${dtBtn('v_time',v.time,'time')}</div></div>
- <div class="f"><div class="row"><label for="v_note" class="lbl grow" style="margin:0">ملاحظة الزيارة</label>${micBtn('v_note')}</div><textarea id="v_note" placeholder="${k==='d'?'مثلا: كتب الصنف، عايز عينات، مسافر الأسبوع الجاي…':'مثلا: عايز يرجّع صنف، محتاج عرض…'}">${esc(v.note)}</textarea></div>`;
+ <div class="f"><div class="row fldrow"><label for="v_note" class="lbl" style="margin:0">ملاحظة الزيارة</label>${micBtn('v_note')}</div><textarea id="v_note" placeholder="${k==='d'?'مثلا: كتب الصنف، عايز عينات، مسافر الأسبوع الجاي…':'مثلا: عايز يرجّع صنف، محتاج عرض…'}">${esc(v.note)}</textarea></div>`;
  if(k==='p')h+=`<div class="card"><h3>الأوردر</h3><p class="hint">الصنف · الكمية اللي طلبها · البونص أو الخصم اللي اديته · كان عنده كام</p><div id="v_items"></div><button type="button" class="btn sm" data-act="additem">+ صنف</button></div>`;
  if(!vid)h+=`<div class="card"><h3>طلب أو متابعة؟</h3><div class="f">${micBtn('v_req')}<textarea id="v_req" placeholder="مثلا: طالب عينات، عايز يعرف سعر…" style="min-height:60px"></textarea></div><div class="f"><label>افكرك امتى؟</label>${dtBtn('v_due',addDays(today(),3),'date')}</div></div>`;
- h+=`<div class="acts"><button class="btn pri grow" data-act="savevis" data-k="${k}" data-tid="${tid}" data-id="${vid||''}">حفظ الزيارة</button>${vid?`<button class="btn dan" data-act="delvis" data-id="${vid}">مسح</button>`:''}</div>`;
+ h+=`<div class="acts sfoot"><button class="btn pri grow" data-act="savevis" data-k="${k}" data-tid="${tid}" data-id="${vid||''}">حفظ الزيارة</button>${vid?`<button class="btn dan" data-act="delvis" data-id="${vid}">مسح</button>`:''}</div>`;
  openSheet((vid?'تعديل زيارة: ':'زيارة: ')+o.name,h,{vold:vid?v:null,mount:()=>{if(k==='p'){(v.items&&v.items.length?v.items:[{}]).forEach(addItem)}}})}
 function addItem(i={}){const w=document.createElement('div');w.className='itemrow';w.innerHTML=`<input class="pn" list="proddl" placeholder="الصنف" value="${esc(i.p)}" aria-label="الصنف"><input inputmode="numeric" placeholder="الكمية" value="${esc(i.q)}" aria-label="الكمية"><input placeholder="بونص/خصم" value="${esc(i.b)}" aria-label="البونص أو الخصم"><input inputmode="numeric" placeholder="عنده" value="${esc(i.s)}" aria-label="المخزون عنده"><button type="button" aria-label="شيل">×</button>`;w.querySelector('button').onclick=()=>w.remove();$('#v_items').appendChild(w)}
 async function saveVis(k,tid,vid){
@@ -1214,8 +1224,8 @@ function parseSched(txt){
 let IMP=null;
 function importForm(){
  const h=`<p class="hint" style="margin-top:0">ارفع شيت الإكسل (زي "الدقهلية ٢"). هتختار كل عمود يروح فين، والتكرار بيتعرف لوحده (نفس الاسم في نفس المنطقة بيتحدّث بدل ما يتكرر).</p>
- <div class="f"><input type="file" id="imf" accept=".xlsx,.xls,.csv"></div><div id="imb"></div>`;
- openSheet('استيراد من إكسل',h,{mount:()=>{$('#imf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!window.XLSX){toast('مكتبة الإكسل لسه بتحمّل، جرّب كمان ثانية');return}
+ <div class="f"><label class="btn pri filebtn" for="imf">اختار ملف الإكسل</label><input type="file" id="imf" accept=".xlsx,.xls,.csv" class="filehid"><div id="imfn" class="small muted" style="margin-top:6px">مفيش ملف مختار</div></div><div id="imb"></div>`;
+ openSheet('استيراد من إكسل',h,{mount:()=>{$('#imf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fn=$('#imfn');if(fn)fn.textContent=f.name;if(!window.XLSX){toast('مكتبة الإكسل لسه بتحمّل، جرّب كمان ثانية');return}
   try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});IMP={wb,map:{}};imSheetUI()}catch(err){toast('مقدرتش أقرا الملف')}}}})}
 function sheetRows(name){const ws=IMP.wb.Sheets[name];const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});let hi=0,best=-1;for(let i=0;i<Math.min(12,rows.length);i++){const c=rows[i].filter(x=>String(x).trim()&&isNaN(+x)).length;if(c>best){best=c;hi=i}}return{rows,hi,head:(rows[hi]||[]).map(x=>String(x).trim())}}
 function imSheetUI(){
@@ -1651,7 +1661,7 @@ render();
  col('doctors','docs');col('pharmacies','ph');col('groups','grp');col('requests','req');col('plans','plans');col('warehouses','wh');
  col('visits','vis',db.collection('visits').where('date','>=',addDays(today(),-150)));
  db.doc('settings/main').onSnapshot(s=>{if(s.exists)S.set=Object.assign({areas:[],route:{},products:[]},s.data());S.ready.set=true;schedule()});
- $('#sync').textContent='✓ محفوظ';
+
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){S.dict=speechShim(SR);wireDict();bindMics()}
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
@@ -1740,6 +1750,86 @@ main{padding-top:8px}
 .pkd.td{border-color:var(--tl);font-weight:700}
 .pkd.on{background:var(--tl);color:#fff;border-color:var(--tl);font-weight:700}
 .slot{grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);gap:6px}
+</style>
+<style id="v8">
+.cov{padding:12px 14px;margin-bottom:10px}
+.cov .cl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mut)}
+.cov .cl b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cov .cl.small{font-size:12px;margin-top:2px}
+.cov .pbar{height:10px;margin:6px 0 0}
+.cov2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+.cov .cx{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.cov .cx b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cov .cx span{display:block;font-size:11.5px;color:var(--mut);line-height:1.3}
+.filehid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.filebtn{display:inline-flex;width:100%}
+.tchip{display:inline-block;font-size:11.5px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--mut);white-space:nowrap}
+.li.lg{border-bottom:1px solid var(--line)}
+.li.lg:last-child{border-bottom:0}
+details.more{background:none;border:0}
+details.more>summary{list-style:none;cursor:pointer;font-size:13px;color:var(--mut);text-align:center;padding:8px 0;min-height:44px;display:flex;align-items:center;justify-content:center}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary:before{content:"⋯ ";font-size:16px}
+#ttl{display:none}
+.topin{min-height:42px;padding:6px 14px}
+.topin h1{font-size:1px}
+#sync{font-size:12px}
+/* v8: density comes from layout, not from shrinking the touch targets */
+.daybar{gap:6px;margin-bottom:8px}
+.daybar .d{background:none;border:0;padding:2px 0;cursor:pointer;color:var(--ink)}
+.daybar .d b{font-size:20px;line-height:1.15}
+.daybar .ic{width:44px;height:44px;flex:none}
+.daybar .ic.pl{width:auto;padding:0 12px;font-size:13.5px;font-weight:600;color:var(--tl)}
+/* slim backup nudge */
+.bstrip{position:relative;display:flex;align-items:center;gap:8px;background:var(--ambg);border:1px solid var(--am);border-radius:12px;padding:6px 10px;margin:0 0 8px;min-height:42px}
+.bstrip b{font-size:13.5px;white-space:nowrap}
+.bstrip .bs{font-size:12px;color:var(--mut);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bstrip .btn{min-height:40px;padding:4px 12px;font-size:13px;flex:none}
+.bstrip .btn::after{content:"";position:absolute;inset:-2px}
+/* one-line numbers */
+.sstrip{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 4px;margin:0 0 8px}
+.sstrip .s{flex:1;text-align:center;line-height:1.15;border-inline-end:1px solid var(--line)}
+.sstrip .s:last-child{border-inline-end:0}
+.sstrip .s b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.sstrip .s span{font-size:11.5px;color:var(--mut)}
+.sstrip .s.red b{color:var(--cl)}
+.sstrip .s.tl b{color:var(--tl)}
+/* single-row chip scrollers */
+.chips.x{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;width:100%}
+.chips.x::-webkit-scrollbar{display:none}
+.chips.x .chip{flex:none}
+.chipx{flex:none;align-self:center;font-size:11.5px;color:var(--mut);padding-inline-end:2px}
+/* tighter list rows, same 44px hit areas */
+.it{padding:6px 10px;gap:8px}
+.it .nm b{font-size:15px;line-height:1.25}
+.it .nm .small{font-size:12px;line-height:1.3}
+.it .tm{font-size:13px}
+.ok{width:44px;height:44px;font-size:18px}
+.xb{width:44px;height:44px;font-size:14px;border-color:transparent;background:none}
+/* keep the add button as it was (bottom-start, away from the check column) */
+.fab{width:52px;height:52px;font-size:27px}
+/* sheets: the save button never leaves the screen */
+.sfoot{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);padding:8px 14px calc(10px + env(safe-area-inset-bottom));margin:10px -14px 0;z-index:3;box-shadow:0 -6px 12px rgba(0,0,0,.06)}
+.row.fldrow{flex-wrap:nowrap}
+.row.fldrow .lbl{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mic{min-height:36px;padding:3px 10px;font-size:13px;flex:none}
+textarea{min-height:64px}
+/* slimmer group headers */
+.grph{padding:3px 10px;min-height:30px;gap:6px}
+.grph h3{font-size:13.5px}
+.grph .tag{font-size:11px;padding:1px 7px}
+/* directory */
+.dirbar{margin:0 0 6px}
+.dirbar[hidden]{display:none}
+.srow{display:flex;gap:8px;align-items:center}
+.srow input{flex:1 1 0;width:auto;min-width:0}
+.srow .btn{flex:none;min-height:46px;padding:0 12px}
+/* work days: one row */
+.wdrow{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:nowrap;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
+.wdrow::-webkit-scrollbar{display:none}
+.wdrow .chip{min-height:44px;padding:4px 9px;font-size:12.5px;flex:none}
+.dirbar .hint{font-size:12.5px}
+#dirseg{padding-bottom:2px}
 </style>
 <style id="pickcss">
 #pickwrap{position:fixed;inset:0;z-index:26;display:none}
