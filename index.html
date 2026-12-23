@@ -552,9 +552,21 @@ function lastTouch(id,before,added,excl){const o=S.docs[id]||S.ph[id];let l='';c
 const minGap=tg=>Math.max(2,Math.floor(30/tg/1.5));
 function dayAreas(s){const p=S.plans[s];if(p&&p.areas&&p.areas.length)return p.areas;return (S.set.route||{})[pd(s).getDay()]||[]}
 const hasOwnAreas=s=>{const p=S.plans[s];return !!(p&&p.areas&&p.areas.length)};
+/* ---- geography: which areas belong to one trip ---- */
+function geoMap(){
+ const areas=allAreas(),route=S.set.route||{},key={};
+ areas.forEach(a=>{const r=norm(regionOf(a)||'');if(r)key[a]='s:'+r});
+ Object.keys(route).map(Number).sort((a,b)=>a-b).forEach(wd=>{(route[wd]||[]).forEach(a=>{if(key[a]===undefined&&areas.includes(a))key[a]='r:'+wd})});
+ areas.forEach(a=>{if(key[a]===undefined)key[a]='a:'+a});
+ return key}
+function nearGeo(k1,k2,ord,map){
+ if(k1===k2)return true;
+ const i1=[],i2=[];
+ ord.forEach((a,i)=>{const k=map[a];if(k===k1)i1.push(i);else if(k===k2)i2.push(i)});
+ return i1.some(x=>i2.some(y=>Math.abs(x-y)<=1))}
 function autoPlan(days,mode,ov,force){
  const todo=days.filter(s=>force||(isWork(s)&&(mode==='all'||!picksOf(s))&&s>=today()));
- const excl=new Set(todo),cache={},added={},res={};
+ const excl=new Set(todo),cache={},added={},res={},GM=geoMap(),ORD=areaOrder(),cl=a=>GM[a]||('a:'+a);
  const L=(id,ym)=>{const k=id+'|'+ym;if(!(k in cache))cache[k]=monthLoad(id,ym,excl);return cache[k]};
  for(const s of todo){
   const ym=s.slice(0,7),wd=pd(s).getDay(),dt=pd(s),n=dim(dt),cands=[];
@@ -567,10 +579,20 @@ function autoPlan(days,mode,ov,force){
    const pl=placeOn(d,s,pref);cands.push({id,d,pl,score,area:pl.area||d.area||'بدون منطقة',f:(pslotOn(pl,wd)||slotOf(d,wd)||{}).f||''})}
   const byArea={};cands.forEach(c=>{(byArea[c.area]=byArea[c.area]||[]).push(c)});
   const route=(S.set.route||{})[wd]||[];let areas;
-  const ranked=Object.entries(byArea).map(([a,l])=>[a,l.reduce((x,c)=>x+c.score,0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   if(chosen)areas=chosen.filter(a=>byArea[a]);
-  else{areas=route.filter(a=>byArea[a]);let cnt=areas.reduce((x,a)=>x+byArea[a].length,0);
-  for(const a of ranked){if(cnt>=dpd())break;if(areas.includes(a))continue;areas.push(a);cnt+=byArea[a].length}}
+  else{
+   const sum=a=>byArea[a].reduce((x,c)=>x+c.score,0),pool=Object.keys(byArea);
+   const keys=[...new Set((route.length?route:chosen||[]).map(cl))];
+   areas=route.filter(a=>byArea[a]);
+   if(!areas.length&&!keys.length){const b=pool.slice().sort((x,y)=>sum(y)-sum(x))[0];if(b){areas=[b];keys.push(cl(b))}}
+   let cnt=areas.reduce((x,a)=>x+byArea[a].length,0),far=false;
+   const tier=a=>keys.includes(cl(a))?0:(keys.some(k=>nearGeo(k,cl(a),ORD,GM))?1:2);
+   const rest=pool.filter(a=>!areas.includes(a)).sort((x,y)=>{const tx=tier(x),ty=tier(y);return tx!==ty?tx-ty:sum(y)-sum(x)});
+   for(const a of rest){
+    if(cnt>=dpd())break;
+    if(tier(a)===2){if(cnt>0||far)continue;far=true}
+    areas.push(a);cnt+=byArea[a].length}
+  }
   const groups={};areas.flatMap(a=>byArea[a]).forEach(c=>{const k=c.pl.primary&&c.d.groupId&&S.grp[c.d.groupId]?c.d.groupId:'_'+c.id;(groups[k]=groups[k]||[]).push(c)});
   const gl=Object.values(groups).map(arr=>({arr:arr.sort((a,b)=>b.score-a.score),score:arr.reduce((x,c)=>x+c.score,0)/Math.sqrt(arr.length)})).sort((a,b)=>b.score-a.score);
   const pick=[],T=dpd();

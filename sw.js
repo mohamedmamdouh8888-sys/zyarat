@@ -1,4 +1,4 @@
-const V='zyarat-v22';
+const V='zyarat-v23';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./plex-ar-400-arabic.woff2','./plex-ar-500-arabic.woff2','./plex-ar-700-arabic.woff2','./plex-ar-400-latin.woff2','./plex-ar-500-latin.woff2','./plex-ar-700-latin.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
